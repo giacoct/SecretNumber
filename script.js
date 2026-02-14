@@ -7,6 +7,7 @@ const submitButton = guessForm.querySelector('button');
 
 const secretNumber = String(Math.floor(Math.random() * 9000) + 1000);
 let gameOver = false;
+let attemptsCount = 0;
 
 const countCorrectDigitsInPosition = (guess, secret) => {
   let matches = 0;
@@ -64,12 +65,13 @@ guessForm.addEventListener('submit', (event) => {
   }
 
   const matches = countCorrectDigitsInPosition(guess, secretNumber);
+  attemptsCount += 1;
   addAttempt(guess, matches);
 
   if (guess === secretNumber) {
     gameOver = true;
     secretDisplay.textContent = secretNumber;
-    message.textContent = 'Hai vinto! Numero segreto rivelato.';
+    message.textContent = `Hai vinto! Con ${attemptsCount} tentativi`;
     message.style.color = '#0a8f4e';
     guessInput.disabled = true;
     submitButton.disabled = true;
