@@ -3,6 +3,7 @@ const guessForm = document.getElementById('guess-form');
 const guessInput = document.getElementById('guess-input');
 const attemptsList = document.getElementById('attempts-list');
 const message = document.getElementById('message');
+const submitButton = guessForm.querySelector('button');
 
 const secretNumber = String(Math.floor(Math.random() * 9000) + 1000);
 let gameOver = false;
@@ -19,6 +20,14 @@ const countCorrectDigitsInPosition = (guess, secret) => {
   return matches;
 };
 
+const formatMatchText = (matches) => {
+  if (matches === 1) {
+    return '1 cifra corretta';
+  }
+
+  return `${matches} cifre corrette`;
+};
+
 const addAttempt = (guess, matches) => {
   const listItem = document.createElement('li');
 
@@ -26,11 +35,18 @@ const addAttempt = (guess, matches) => {
   guessValue.textContent = guess;
 
   const resultValue = document.createElement('span');
-  resultValue.textContent = `${matches} cifra/e corretta/e`;
+  resultValue.textContent = formatMatchText(matches);
 
   listItem.append(guessValue, resultValue);
   attemptsList.prepend(listItem);
 };
+
+guessInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    submitButton.click();
+  }
+});
 
 guessForm.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -56,7 +72,7 @@ guessForm.addEventListener('submit', (event) => {
     message.textContent = 'Hai vinto! Numero segreto rivelato.';
     message.style.color = '#0a8f4e';
     guessInput.disabled = true;
-    guessForm.querySelector('button').disabled = true;
+    submitButton.disabled = true;
     return;
   }
 

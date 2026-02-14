@@ -52,7 +52,7 @@ h1 {
   font-size: 2rem;
   font-weight: 800;
   letter-spacing: 0.45rem;
-  margin-top: 0.35rem;
+  text-align: center;
 }
 
 .guess-form {
