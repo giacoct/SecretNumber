@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Indovina il numero segreto</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Indovina il numero segreto</h1>
+      <p class="hint">Inserisci un numero di 4 cifre. Ti diremo quante cifre sono nella posizione corretta.</p>
+
+      <section class="secret-card" aria-live="polite">
+        <div id="secret-display" class="secret-value">••••</div>
+      </section>
+
+      <form id="guess-form" class="guess-form" autocomplete="off">
+        <label for="nickname-input">Nickname</label>
+        <input id="nickname-input" name="nickname" type="text" maxlength="24" placeholder="Il tuo nickname" required />
+
+        <label for="guess-input">Il tuo tentativo</label>
+        <input
+          id="guess-input"
+          name="guess"
+          type="text"
+          inputmode="numeric"
+          maxlength="4"
+          pattern="\d{4}"
+          placeholder="0000"
+          required
+        />
+        <button type="submit">Prova</button>
+      </form>
+
+      <p id="message" class="message" aria-live="polite"></p>
+
+      <section>
+        <ul id="attempts-list" class="attempts-list"></ul>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
