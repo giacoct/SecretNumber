@@ -6,7 +6,7 @@ const message = document.getElementById('message');
 const submitButton = guessForm.querySelector('button');
 
 // Inserisci qui l'URL del deployment Web App di Apps Script.
-const APPS_SCRIPT_WEBAPP_URL = '';
+const APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwiSjvmI1mvOH-8_wFbSyIcvAE-mcKPYmQBTdf7HA40m45EdbNR8MJ3CPffXv2hMvZV3g/exec';
 
 const secretNumber = String(Math.floor(Math.random() * 9000) + 1000);
 let gameOver = false;
