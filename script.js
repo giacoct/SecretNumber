@@ -41,7 +41,7 @@ const fetchAbsoluteRecord = async () => {
     const data = await response.json();
 
     if (!data.ok || !data.record) {
-      recordDisplay.textContent = 'Record assoluto: caricamento...';
+      recordDisplay.textContent = 'Record assoluto: non disponibile';
       return;
     }
 
