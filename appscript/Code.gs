@@ -14,11 +14,14 @@ function doPost(e) {
       || SpreadsheetApp.getActiveSpreadsheet().insertSheet('Log');
 
     if (sheet.getLastRow() === 0) {
-      sheet.appendRow(['Tentativi']);
+      sheet.appendRow(['Tentativi', 'Nickname']);
     }
 
     const body = JSON.parse(e.postData.contents || '{}');
-    sheet.appendRow([Number(body.attempts || 0)]);
+    sheet.appendRow([
+      Number(body.attempts || 0),
+      String(body.nickname || '')
+    ]);
 
     return ContentService
       .createTextOutput(JSON.stringify({ ok: true }))

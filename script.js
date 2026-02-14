@@ -1,5 +1,6 @@
 const secretDisplay = document.getElementById('secret-display');
 const guessForm = document.getElementById('guess-form');
+const nicknameInput = document.getElementById('nickname-input');
 const guessInput = document.getElementById('guess-input');
 const attemptsList = document.getElementById('attempts-list');
 const message = document.getElementById('message');
@@ -17,7 +18,7 @@ const logWinAttempt = async (attempts) => {
     return;
   }
 
-  const payload = { attempts };
+  const payload = { attempts, nickname };
 
   try {
     await fetch(APPS_SCRIPT_WEBAPP_URL, {
@@ -80,7 +81,14 @@ guessForm.addEventListener('submit', (event) => {
     return;
   }
 
+  const nickname = nicknameInput.value.trim();
   const guess = guessInput.value.trim();
+
+  if (!nickname) {
+    message.textContent = 'Inserisci un nickname.';
+    message.style.color = '#b23a48';
+    return;
+  }
 
   if (!/^\d{4}$/.test(guess)) {
     message.textContent = 'Inserisci esattamente 4 cifre numeriche.';
@@ -97,9 +105,10 @@ guessForm.addEventListener('submit', (event) => {
     secretDisplay.textContent = secretNumber;
     message.textContent = `Hai vinto! Con ${attemptsCount} tentativi`;
     message.style.color = '#0a8f4e';
+    nicknameInput.disabled = true;
     guessInput.disabled = true;
     submitButton.disabled = true;
-    logWinAttempt(attemptsCount);
+    logWinAttempt(attemptsCount, nickname);
     return;
   }
 
