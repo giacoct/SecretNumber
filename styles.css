@@ -1,0 +1,115 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #f6f8ff, #ecf4ff);
+  color: #162447;
+}
+
+.container {
+  width: min(92vw, 540px);
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 15px 40px rgb(22 36 71 / 12%);
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+}
+
+.hint {
+  margin-top: 0;
+  color: #4a5d7e;
+}
+
+.secret-card {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #f5f8ff;
+  border: 1px solid #dce6ff;
+}
+
+.secret-value {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.guess-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.guess-form label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.guess-form input {
+  padding: 0.72rem;
+  border-radius: 10px;
+  border: 1px solid #b7c7ea;
+  font-size: 1rem;
+}
+
+.guess-form button {
+  border: 0;
+  border-radius: 10px;
+  padding: 0.72rem 1rem;
+  font-weight: 700;
+  background: #3359c9;
+  color: #fff;
+  cursor: pointer;
+}
+
+.guess-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  min-height: 1.35rem;
+  margin: 0.75rem 0 0;
+  color: #0a8f4e;
+  font-weight: 600;
+}
+
+.attempts-list {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.attempts-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: #f6f9ff;
+  border: 1px solid #e1e9fc;
+}
