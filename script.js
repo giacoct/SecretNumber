@@ -13,7 +13,7 @@ const attemptsList = document.getElementById('attempts-list');
 const message = document.getElementById('message');
 const submitButton = guessForm.querySelector('button');
 
-const APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwiSjvmI1mvOH-8_wFbSyIcvAE-mcKPYmQBTdf7HA40m45EdbNR8MJ3CPffXv2hMvZV3g/exec';
+const APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/library/d/1r3ZnetUO4EiTIRs1k-IYJl87Jw4NEZ7Br5Ygw7Fizn962HyHdHzENXoY/2';
 
 let secretNumber = '';
 let gameOver = false;
