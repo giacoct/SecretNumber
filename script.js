@@ -13,9 +13,7 @@ const attemptsList = document.getElementById('attempts-list');
 const message = document.getElementById('message');
 const submitButton = guessForm.querySelector('button');
 
-// Inserisci qui l'URL del deployment Web App di Apps Script.
 const APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwiSjvmI1mvOH-8_wFbSyIcvAE-mcKPYmQBTdf7HA40m45EdbNR8MJ3CPffXv2hMvZV3g/exec';
-const RECORD_STORAGE_KEY = 'guess-game-absolute-record';
 
 let secretNumber = '';
 let gameOver = false;
@@ -32,31 +30,26 @@ const formatElapsed = (seconds) => {
 
 const getElapsedSeconds = () => Math.floor((Date.now() - startTime) / 1000);
 
-const renderRecord = () => {
-  const raw = localStorage.getItem(RECORD_STORAGE_KEY);
-
-  if (!raw) {
-    recordDisplay.textContent = 'Record assoluto: nessun record disponibile';
+const fetchAbsoluteRecord = async () => {
+  if (!APPS_SCRIPT_WEBAPP_URL) {
+    recordDisplay.textContent = 'Record assoluto: endpoint non configurato';
     return;
   }
 
-  const record = JSON.parse(raw);
-  recordDisplay.textContent = `Record assoluto: ${record.name} - ${record.attempts} tentativi in ${formatElapsed(record.timeSeconds)}`;
-};
+  try {
+    const response = await fetch(`${APPS_SCRIPT_WEBAPP_URL}?action=record`);
+    const data = await response.json();
 
-const updateAbsoluteRecord = (name, attempts, timeSeconds) => {
-  const raw = localStorage.getItem(RECORD_STORAGE_KEY);
-  const currentRecord = raw ? JSON.parse(raw) : null;
+    if (!data.ok || !data.record) {
+      recordDisplay.textContent = 'Record assoluto: nessun record disponibile';
+      return;
+    }
 
-  const isBetter = !currentRecord
-    || attempts < currentRecord.attempts
-    || (attempts === currentRecord.attempts && timeSeconds < currentRecord.timeSeconds);
-
-  if (isBetter) {
-    localStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify({ name, attempts, timeSeconds }));
+    recordDisplay.textContent = `Record assoluto: ${data.record.attempts} tentativi in ${formatElapsed(data.record.timeSeconds)}`;
+  } catch (error) {
+    recordDisplay.textContent = 'Record assoluto: non disponibile';
+    console.error('Errore nel recupero record:', error);
   }
-
-  renderRecord();
 };
 
 const startTimer = () => {
@@ -196,8 +189,8 @@ guessForm.addEventListener('submit', (event) => {
     guessInput.disabled = true;
     submitButton.textContent = 'Nuova partita';
 
-    updateAbsoluteRecord(currentName, attemptsCount, elapsedSeconds);
     logWinAttempt(attemptsCount, currentName, elapsedSeconds);
+    setTimeout(fetchAbsoluteRecord, 1200);
     return;
   }
 
@@ -207,4 +200,4 @@ guessForm.addEventListener('submit', (event) => {
   guessInput.focus();
 });
 
-renderRecord();
+fetchAbsoluteRecord();

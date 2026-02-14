@@ -1,13 +1,54 @@
 /**
  * Endpoint Web App per registrare i risultati in Google Sheets.
  *
- * 1) Crea o usa un Google Sheet.
- * 2) Incolla questo file in Apps Script collegato al foglio.
- * 3) Deploy > New deployment > Web app.
- *    - Execute as: Me
- *    - Who has access: Anyone
- * 4) Copia l'URL del deployment e impostalo in APPS_SCRIPT_WEBAPP_URL in script.js.
+ * GET  ?action=record  -> ritorna il record assoluto (min tentativi, poi min tempo)
+ * POST                 -> aggiunge una vittoria al log
  */
+function doGet(e) {
+  try {
+    const action = (e.parameter.action || '').toLowerCase();
+
+    if (action !== 'record') {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: false, error: 'Invalid action' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Log');
+    if (!sheet || sheet.getLastRow() <= 1) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: true, record: null }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();
+    let best = null;
+
+    rows.forEach(function (row) {
+      const attempts = Number(row[1] || 0);
+      const timeSeconds = Number(row[2] || 0);
+
+      if (!attempts) {
+        return;
+      }
+
+      if (!best
+        || attempts < best.attempts
+        || (attempts === best.attempts && timeSeconds < best.timeSeconds)) {
+        best = { attempts: attempts, timeSeconds: timeSeconds };
+      }
+    });
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, record: best }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
 function doPost(e) {
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Log')
