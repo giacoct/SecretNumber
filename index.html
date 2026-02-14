@@ -8,36 +8,49 @@
   </head>
   <body>
     <main class="container">
-      <h1>Indovina il numero segreto</h1>
-      <p class="hint">Inserisci un numero di 4 cifre. Ti diremo quante cifre sono nella posizione corretta.</p>
+      <div class="timer-overlay" id="timer-display">00:00</div>
 
-      <section class="secret-card" aria-live="polite">
-        <div id="secret-display" class="secret-value">••••</div>
+      <section id="start-screen">
+        <h1>Indovina il numero segreto</h1>
+        <p class="hint">Prima di iniziare, inserisci il tuo nome.</p>
+        <form id="start-form" class="guess-form" autocomplete="off">
+          <label for="name-input">Nome</label>
+          <input id="name-input" name="name" type="text" maxlength="24" placeholder="Il tuo nome" required />
+          <button type="submit">Inizia a giocare</button>
+        </form>
       </section>
 
-      <form id="guess-form" class="guess-form" autocomplete="off">
-        <label for="nickname-input">Nickname</label>
-        <input id="nickname-input" name="nickname" type="text" maxlength="24" placeholder="Il tuo nickname" required />
+      <section id="game-screen" class="hidden">
+        <h1>Indovina il numero segreto</h1>
+        <p class="hint">Ciao <strong id="player-name"></strong>, inserisci un numero di 4 cifre.</p>
 
-        <label for="guess-input">Il tuo tentativo</label>
-        <input
-          id="guess-input"
-          name="guess"
-          type="text"
-          inputmode="numeric"
-          maxlength="4"
-          pattern="\d{4}"
-          placeholder="0000"
-          required
-        />
-        <button type="submit">Prova</button>
-      </form>
+        <section class="secret-card" aria-live="polite">
+          <div id="secret-display" class="secret-value">••••</div>
+        </section>
 
-      <p id="message" class="message" aria-live="polite"></p>
+        <form id="guess-form" class="guess-form" autocomplete="off">
+          <label for="guess-input">Il tuo tentativo</label>
+          <input
+            id="guess-input"
+            name="guess"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            pattern="\d{4}"
+            placeholder="0000"
+            required
+          />
+          <button type="submit">Prova</button>
+        </form>
 
-      <section>
-        <ul id="attempts-list" class="attempts-list"></ul>
+        <p id="message" class="message" aria-live="polite"></p>
+
+        <section>
+          <ul id="attempts-list" class="attempts-list"></ul>
+        </section>
       </section>
+
+      <p id="record-display" class="record-line">Record assoluto: nessun record disponibile</p>
     </main>
 
     <script src="script.js"></script>

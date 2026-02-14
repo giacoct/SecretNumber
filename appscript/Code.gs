@@ -1,5 +1,5 @@
 /**
- * Endpoint Web App per registrare i tentativi in Google Sheets.
+ * Endpoint Web App per registrare i risultati in Google Sheets.
  *
  * 1) Crea o usa un Google Sheet.
  * 2) Incolla questo file in Apps Script collegato al foglio.
@@ -14,13 +14,14 @@ function doPost(e) {
       || SpreadsheetApp.getActiveSpreadsheet().insertSheet('Log');
 
     if (sheet.getLastRow() === 0) {
-      sheet.appendRow(['Tentativi', 'Nickname']);
+      sheet.appendRow(['Nome', 'Tentativi', 'TempoSecondi']);
     }
 
     const body = JSON.parse(e.postData.contents || '{}');
     sheet.appendRow([
+      String(body.name || ''),
       Number(body.attempts || 0),
-      String(body.nickname || '')
+      Number(body.timeSeconds || 0)
     ]);
 
     return ContentService
