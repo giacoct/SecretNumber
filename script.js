@@ -5,9 +5,33 @@ const attemptsList = document.getElementById('attempts-list');
 const message = document.getElementById('message');
 const submitButton = guessForm.querySelector('button');
 
+// Inserisci qui l'URL del deployment Web App di Apps Script.
+const APPS_SCRIPT_WEBAPP_URL = '';
+
 const secretNumber = String(Math.floor(Math.random() * 9000) + 1000);
 let gameOver = false;
 let attemptsCount = 0;
+
+const logWinAttempt = async (attempts) => {
+  if (!APPS_SCRIPT_WEBAPP_URL) {
+    return;
+  }
+
+  const payload = { attempts };
+
+  try {
+    await fetch(APPS_SCRIPT_WEBAPP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    console.error('Errore durante il log su Apps Script:', error);
+  }
+};
 
 const countCorrectDigitsInPosition = (guess, secret) => {
   let matches = 0;
@@ -75,6 +99,7 @@ guessForm.addEventListener('submit', (event) => {
     message.style.color = '#0a8f4e';
     guessInput.disabled = true;
     submitButton.disabled = true;
+    logWinAttempt(attemptsCount);
     return;
   }
 
