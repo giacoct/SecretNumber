@@ -17,16 +17,6 @@ Il frontend riceve solo:
 
 In questo modo il segreto non è leggibile pubblicamente nel browser prima della vittoria.
 
-
-## Ottimizzazioni prestazioni
-
-Durante la schermata di login (inserimento nome), il frontend usa quel tempo come **buffer**:
-
-- pre-carica il record assoluto (`action=record`);
-- pre-avvia una partita (`action=start`) e conserva in memoria un `gameId` già pronto.
-
-Quando l'utente entra nella schermata di gioco, la partita è già inizializzata e l'input può essere usato subito, riducendo la latenza percepita.
-
 ## Avvio locale
 
 ```bash

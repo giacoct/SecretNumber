@@ -167,3 +167,35 @@ function jsonResponse(payload) {
     .createTextOutput(JSON.stringify(payload))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+function saveGameState_(gameId, state) {
+  const key = GAME_PREFIX + gameId;
+  const payload = JSON.stringify(state);
+
+  CacheService.getScriptCache().put(key, payload, GAME_TTL_SECONDS);
+  PropertiesService.getScriptProperties().setProperty(key, payload);
+}
+
+function deleteGameState_(gameId) {
+  const key = GAME_PREFIX + gameId;
+  CacheService.getScriptCache().remove(key);
+  PropertiesService.getScriptProperties().deleteProperty(key);
+}
+
+function countMatches_(guess, secret) {
+  let matches = 0;
+
+  for (let i = 0; i < secret.length; i += 1) {
+    if (guess[i] === secret[i]) {
+      matches += 1;
+    }
+  }
+
+  return matches;
+}
+
+function jsonResponse(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
