@@ -7,6 +7,8 @@
  */
 var GAME_PREFIX = 'game:';
 var GAME_TTL_SECONDS = 6 * 60 * 60;
+var RECORD_CACHE_KEY = 'record:best';
+var RECORD_CACHE_TTL_SECONDS = 30;
 
 function doGet(e) {
   try {
@@ -37,13 +39,11 @@ function doPost() {
 function startGame() {
   const gameId = Utilities.getUuid();
   const secret = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-  const state = {
+  saveGameState_(gameId, {
     secret: secret,
     attempts: 0,
     startMs: Date.now()
-  };
-
-  saveGameState_(gameId, state);
+  });
 
   return jsonResponse({ ok: true, gameId: gameId });
 }
@@ -71,12 +71,7 @@ function checkGuess(e) {
 
   if (guess !== state.secret) {
     saveGameState_(gameId, state);
-    return jsonResponse({
-      ok: true,
-      win: false,
-      matches: matches,
-      attempts: state.attempts
-    });
+    return jsonResponse({ ok: true, win: false, matches: matches, attempts: state.attempts });
   }
 
   const timeSeconds = Math.max(0, Math.floor((Date.now() - Number(state.startMs || Date.now())) / 1000));
@@ -94,9 +89,17 @@ function checkGuess(e) {
 }
 
 function getRecord() {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get(RECORD_CACHE_KEY);
+  if (cached) {
+    return jsonResponse(JSON.parse(cached));
+  }
+
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Log');
   if (!sheet || sheet.getLastRow() <= 1) {
-    return jsonResponse({ ok: true, record: null });
+    const emptyPayload = { ok: true, record: null };
+    cache.put(RECORD_CACHE_KEY, JSON.stringify(emptyPayload), RECORD_CACHE_TTL_SECONDS);
+    return jsonResponse(emptyPayload);
   }
 
   const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();
@@ -117,7 +120,9 @@ function getRecord() {
     }
   });
 
-  return jsonResponse({ ok: true, record: best });
+  const payload = { ok: true, record: best };
+  cache.put(RECORD_CACHE_KEY, JSON.stringify(payload), RECORD_CACHE_TTL_SECONDS);
+  return jsonResponse(payload);
 }
 
 function saveWin_(name, attempts, timeSeconds) {
@@ -128,28 +133,39 @@ function saveWin_(name, attempts, timeSeconds) {
     sheet.appendRow(['Nome', 'Tentativi', 'TempoSecondi']);
   }
 
-  sheet.appendRow([
-    name.slice(0, 24),
-    Number(attempts || 0),
-    Number(timeSeconds || 0)
-  ]);
+  sheet.appendRow([name.slice(0, 24), Number(attempts || 0), Number(timeSeconds || 0)]);
+  CacheService.getScriptCache().remove(RECORD_CACHE_KEY);
 }
 
 function loadGameState_(gameId) {
-  const key = GAME_PREFIX + gameId;
-  const raw = CacheService.getScriptCache().get(key)
-    || PropertiesService.getScriptProperties().getProperty(key);
+  const raw = CacheService.getScriptCache().get(GAME_PREFIX + gameId);
+  return raw ? JSON.parse(raw) : null;
+}
 
-  if (!raw) {
-    return null;
+function saveGameState_(gameId, state) {
+  CacheService.getScriptCache().put(GAME_PREFIX + gameId, JSON.stringify(state), GAME_TTL_SECONDS);
+}
+
+function deleteGameState_(gameId) {
+  CacheService.getScriptCache().remove(GAME_PREFIX + gameId);
+}
+
+function countMatches_(guess, secret) {
+  let matches = 0;
+
+  for (let i = 0; i < 4; i += 1) {
+    if (guess[i] === secret[i]) {
+      matches += 1;
+    }
   }
 
-  try {
-    return JSON.parse(raw);
-  } catch (err) {
-    deleteGameState_(gameId);
-    return null;
-  }
+  return matches;
+}
+
+function jsonResponse(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function saveGameState_(gameId, state) {

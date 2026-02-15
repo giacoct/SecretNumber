@@ -20,6 +20,7 @@ let gameOver = false;
 let currentName = '';
 let startTime = 0;
 let timerInterval = null;
+let prefetchedGamePromise = null;
 
 const formatElapsed = (seconds) => {
   const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -29,26 +30,72 @@ const formatElapsed = (seconds) => {
 
 const getElapsedSeconds = () => Math.floor((Date.now() - startTime) / 1000);
 
+const fetchJson = async (url) => {
+  const response = await fetch(url);
+  return response.json();
+};
+
 const fetchAbsoluteRecord = async () => {
   if (!APPS_SCRIPT_WEBAPP_URL) {
     recordDisplay.textContent = 'Record assoluto: endpoint non configurato';
-    return;
+    return null;
   }
 
   try {
-    const response = await fetch(`${APPS_SCRIPT_WEBAPP_URL}?action=record`);
-    const data = await response.json();
+    const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?action=record`);
 
     if (!data.ok || !data.record) {
       recordDisplay.textContent = 'Record assoluto: non disponibile';
-      return;
+      return null;
     }
 
     recordDisplay.textContent = `Record assoluto: ${data.record.attempts} tentativi in ${formatElapsed(data.record.timeSeconds)}`;
+    return data.record;
   } catch (error) {
     recordDisplay.textContent = 'Record assoluto: non disponibile';
     console.error('Errore nel recupero record:', error);
+    return null;
   }
+};
+
+const requestNewGameId = async () => {
+  const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?action=start`);
+
+  if (!data.ok || !data.gameId) {
+    throw new Error(data.error || 'Impossibile avviare la partita');
+  }
+
+  return data.gameId;
+};
+
+const prefetchGame = () => {
+  if (!APPS_SCRIPT_WEBAPP_URL) {
+    prefetchedGamePromise = null;
+    return;
+  }
+
+  if (!prefetchedGamePromise) {
+    prefetchedGamePromise = requestNewGameId().catch((error) => {
+      prefetchedGamePromise = null;
+      throw error;
+    });
+  }
+};
+
+const consumePrefetchedGame = async () => {
+  if (!prefetchedGamePromise) {
+    return requestNewGameId();
+  }
+
+  const readyId = await prefetchedGamePromise;
+  prefetchedGamePromise = null;
+  prefetchGame();
+  return readyId;
+};
+
+const warmupDuringLogin = () => {
+  fetchAbsoluteRecord();
+  prefetchGame();
 };
 
 const startTimer = () => {
@@ -66,28 +113,21 @@ const stopTimer = () => {
   timerInterval = null;
 };
 
-const formatMatchText = (matches) => {
-  if (matches === 1) {
-    return '1 cifra corretta';
-  }
-
-  return `${matches} cifre corrette`;
-};
+const formatMatchText = (matches) => (matches === 1 ? '1 cifra corretta' : `${matches} cifre corrette`);
 
 const addAttempt = (guess, matches) => {
   const listItem = document.createElement('li');
-
   const guessValue = document.createElement('span');
-  guessValue.textContent = guess;
-
   const resultValue = document.createElement('span');
+
+  guessValue.textContent = guess;
   resultValue.textContent = formatMatchText(matches);
 
   listItem.append(guessValue, resultValue);
   attemptsList.prepend(listItem);
 };
 
-const startNewGame = async () => {
+const resetGameUi = () => {
   gameOver = false;
   gameId = '';
   attemptsList.innerHTML = '';
@@ -98,6 +138,10 @@ const startNewGame = async () => {
   guessInput.disabled = true;
   submitButton.disabled = true;
   submitButton.textContent = 'Prova';
+};
+
+const startNewGame = async () => {
+  resetGameUi();
 
   if (!APPS_SCRIPT_WEBAPP_URL) {
     message.textContent = 'Endpoint non configurato.';
@@ -106,14 +150,7 @@ const startNewGame = async () => {
   }
 
   try {
-    const response = await fetch(`${APPS_SCRIPT_WEBAPP_URL}?action=start`);
-    const data = await response.json();
-
-    if (!data.ok || !data.gameId) {
-      throw new Error(data.error || 'Impossibile avviare la partita');
-    }
-
-    gameId = data.gameId;
+    gameId = await consumePrefetchedGame();
     guessInput.disabled = false;
     submitButton.disabled = false;
     startTimer();
@@ -125,7 +162,7 @@ const startNewGame = async () => {
   }
 };
 
-startForm.addEventListener('submit', (event) => {
+startForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const name = nameInput.value.trim();
@@ -137,7 +174,7 @@ startForm.addEventListener('submit', (event) => {
   playerName.textContent = currentName;
   startScreen.classList.add('hidden');
   gameScreen.classList.remove('hidden');
-  startNewGame();
+  await startNewGame();
 });
 
 guessInput.addEventListener('keydown', (event) => {
@@ -151,7 +188,7 @@ guessForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   if (gameOver) {
-    startNewGame();
+    await startNewGame();
     return;
   }
 
@@ -172,15 +209,8 @@ guessForm.addEventListener('submit', async (event) => {
   submitButton.disabled = true;
 
   try {
-    const params = new URLSearchParams({
-      action: 'guess',
-      gameId,
-      guess,
-      name: currentName,
-    });
-
-    const response = await fetch(`${APPS_SCRIPT_WEBAPP_URL}?${params.toString()}`);
-    const data = await response.json();
+    const params = new URLSearchParams({ action: 'guess', gameId, guess, name: currentName });
+    const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?${params.toString()}`);
 
     if (!data.ok) {
       throw new Error(data.error || 'Errore durante la verifica del tentativo');
@@ -213,4 +243,4 @@ guessForm.addEventListener('submit', async (event) => {
   }
 });
 
-fetchAbsoluteRecord();
+warmupDuringLogin();
