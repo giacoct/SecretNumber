@@ -15,12 +15,12 @@ const submitButton = guessForm.querySelector('button');
 
 const APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxlnxIjaqvuyDa6ADJPil1OXIz-n1O0l_nKM1UHH9c1trU9sdSxmXhCd7vE8OWUNAnnag/exec';
 
-let secretNumber = '';
+let gameId = '';
 let gameOver = false;
-let attemptsCount = 0;
 let currentName = '';
 let startTime = 0;
 let timerInterval = null;
+let prefetchedGamePromise = null;
 
 const formatElapsed = (seconds) => {
   const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -30,26 +30,72 @@ const formatElapsed = (seconds) => {
 
 const getElapsedSeconds = () => Math.floor((Date.now() - startTime) / 1000);
 
+const fetchJson = async (url) => {
+  const response = await fetch(url);
+  return response.json();
+};
+
 const fetchAbsoluteRecord = async () => {
   if (!APPS_SCRIPT_WEBAPP_URL) {
     recordDisplay.textContent = 'Record assoluto: endpoint non configurato';
-    return;
+    return null;
   }
 
   try {
-    const response = await fetch(`${APPS_SCRIPT_WEBAPP_URL}?action=record`);
-    const data = await response.json();
+    const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?action=record`);
 
     if (!data.ok || !data.record) {
       recordDisplay.textContent = 'Record assoluto: non disponibile';
-      return;
+      return null;
     }
 
     recordDisplay.textContent = `Record assoluto: ${data.record.attempts} tentativi in ${formatElapsed(data.record.timeSeconds)}`;
+    return data.record;
   } catch (error) {
     recordDisplay.textContent = 'Record assoluto: non disponibile';
     console.error('Errore nel recupero record:', error);
+    return null;
   }
+};
+
+const requestNewGameId = async () => {
+  const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?action=start`);
+
+  if (!data.ok || !data.gameId) {
+    throw new Error(data.error || 'Impossibile avviare la partita');
+  }
+
+  return data.gameId;
+};
+
+const prefetchGame = () => {
+  if (!APPS_SCRIPT_WEBAPP_URL) {
+    prefetchedGamePromise = null;
+    return;
+  }
+
+  if (!prefetchedGamePromise) {
+    prefetchedGamePromise = requestNewGameId().catch((error) => {
+      prefetchedGamePromise = null;
+      throw error;
+    });
+  }
+};
+
+const consumePrefetchedGame = async () => {
+  if (!prefetchedGamePromise) {
+    return requestNewGameId();
+  }
+
+  const readyId = await prefetchedGamePromise;
+  prefetchedGamePromise = null;
+  prefetchGame();
+  return readyId;
+};
+
+const warmupDuringLogin = () => {
+  fetchAbsoluteRecord();
+  prefetchGame();
 };
 
 const startTimer = () => {
@@ -67,76 +113,56 @@ const stopTimer = () => {
   timerInterval = null;
 };
 
-const logWinAttempt = async (attempts, name, timeSeconds) => {
-  if (!APPS_SCRIPT_WEBAPP_URL) {
-    return;
-  }
-
-  const payload = { attempts, name, timeSeconds };
-
-  try {
-    await fetch(APPS_SCRIPT_WEBAPP_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-  } catch (error) {
-    console.error('Errore durante il log su Apps Script:', error);
-  }
-};
-
-const countCorrectDigitsInPosition = (guess, secret) => {
-  let matches = 0;
-
-  for (let i = 0; i < secret.length; i += 1) {
-    if (guess[i] === secret[i]) {
-      matches += 1;
-    }
-  }
-
-  return matches;
-};
-
-const formatMatchText = (matches) => {
-  if (matches === 1) {
-    return '1 cifra corretta';
-  }
-
-  return `${matches} cifre corrette`;
-};
+const formatMatchText = (matches) => (matches === 1 ? '1 cifra corretta' : `${matches} cifre corrette`);
 
 const addAttempt = (guess, matches) => {
   const listItem = document.createElement('li');
-
   const guessValue = document.createElement('span');
-  guessValue.textContent = guess;
-
   const resultValue = document.createElement('span');
+
+  guessValue.textContent = guess;
   resultValue.textContent = formatMatchText(matches);
 
   listItem.append(guessValue, resultValue);
   attemptsList.prepend(listItem);
 };
 
-const startNewGame = () => {
-  secretNumber = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+const resetGameUi = () => {
   gameOver = false;
-  attemptsCount = 0;
+  gameId = '';
   attemptsList.innerHTML = '';
   message.textContent = '';
   message.style.color = '#162447';
   secretDisplay.textContent = '••••';
   guessInput.value = '';
-  guessInput.disabled = false;
+  guessInput.disabled = true;
+  submitButton.disabled = true;
   submitButton.textContent = 'Prova';
-  startTimer();
-  guessInput.focus();
 };
 
-startForm.addEventListener('submit', (event) => {
+const startNewGame = async () => {
+  resetGameUi();
+
+  if (!APPS_SCRIPT_WEBAPP_URL) {
+    message.textContent = 'Endpoint non configurato.';
+    message.style.color = '#b23a48';
+    return;
+  }
+
+  try {
+    gameId = await consumePrefetchedGame();
+    guessInput.disabled = false;
+    submitButton.disabled = false;
+    startTimer();
+    guessInput.focus();
+  } catch (error) {
+    message.textContent = 'Errore di connessione: impossibile avviare la partita.';
+    message.style.color = '#b23a48';
+    console.error('Errore avvio partita:', error);
+  }
+};
+
+startForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const name = nameInput.value.trim();
@@ -148,7 +174,7 @@ startForm.addEventListener('submit', (event) => {
   playerName.textContent = currentName;
   startScreen.classList.add('hidden');
   gameScreen.classList.remove('hidden');
-  startNewGame();
+  await startNewGame();
 });
 
 guessInput.addEventListener('keydown', (event) => {
@@ -158,11 +184,11 @@ guessInput.addEventListener('keydown', (event) => {
   }
 });
 
-guessForm.addEventListener('submit', (event) => {
+guessForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   if (gameOver) {
-    startNewGame();
+    await startNewGame();
     return;
   }
 
@@ -174,30 +200,47 @@ guessForm.addEventListener('submit', (event) => {
     return;
   }
 
-  const matches = countCorrectDigitsInPosition(guess, secretNumber);
-  attemptsCount += 1;
-  addAttempt(guess, matches);
-
-  if (guess === secretNumber) {
-    const elapsedSeconds = getElapsedSeconds();
-
-    gameOver = true;
-    stopTimer();
-    secretDisplay.textContent = secretNumber;
-    message.textContent = `Hai vinto! Con ${attemptsCount} tentativi in ${formatElapsed(elapsedSeconds)}`;
-    message.style.color = '#0a8f4e';
-    guessInput.disabled = true;
-    submitButton.textContent = 'Nuova partita';
-
-    logWinAttempt(attemptsCount, currentName, elapsedSeconds);
-    setTimeout(fetchAbsoluteRecord, 1200);
+  if (!gameId) {
+    message.textContent = 'Partita non disponibile. Avviane una nuova.';
+    message.style.color = '#b23a48';
     return;
   }
 
-  message.textContent = 'Riprova!';
-  message.style.color = '#162447';
-  guessInput.value = '';
-  guessInput.focus();
+  submitButton.disabled = true;
+
+  try {
+    const params = new URLSearchParams({ action: 'guess', gameId, guess, name: currentName });
+    const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?${params.toString()}`);
+
+    if (!data.ok) {
+      throw new Error(data.error || 'Errore durante la verifica del tentativo');
+    }
+
+    addAttempt(guess, Number(data.matches || 0));
+
+    if (data.win) {
+      gameOver = true;
+      stopTimer();
+      secretDisplay.textContent = String(data.secret || '****');
+      message.textContent = `Hai vinto! Con ${data.attempts} tentativi in ${formatElapsed(Number(data.timeSeconds || 0))}`;
+      message.style.color = '#0a8f4e';
+      guessInput.disabled = true;
+      submitButton.textContent = 'Nuova partita';
+      setTimeout(fetchAbsoluteRecord, 1200);
+      return;
+    }
+
+    message.textContent = 'Riprova!';
+    message.style.color = '#162447';
+    guessInput.value = '';
+    guessInput.focus();
+  } catch (error) {
+    message.textContent = 'Errore di connessione durante il tentativo.';
+    message.style.color = '#b23a48';
+    console.error('Errore tentativo:', error);
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
-fetchAbsoluteRecord();
+warmupDuringLogin();
