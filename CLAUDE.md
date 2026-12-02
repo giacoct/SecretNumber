@@ -13,6 +13,7 @@ no backend. Live at https://giacoct.github.io/SecretNumber/
 - `js/main.js` – UI wiring, game flow, localStorage (record and language).
 - `js/effects.js` – confetti canvas.
 - `tests/game.test.js` – `node:test` tests for `game.js` and `i18n.js`.
+- `STATUS.md` – session hand-off: current state, next steps, decision log.
 
 ## Commands
 
