@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DIGITS, createLock, formatTime, isBetterRecord } from '../js/game.js';
+import { TEXT, pickLanguage } from '../js/i18n.js';
+
+test('lock counts digits in the right place', async () => {
+  const lock = await createLock([7, 1, 8, 0]);
+  assert.equal(await lock.check('7180'), 4);
+  assert.equal(await lock.check('7100'), 3);
+  assert.equal(await lock.check('1234'), 0);
+  assert.equal(await lock.check('0817'), 0, 'right digits in the wrong place do not count');
+});
+
+test('lock keeps no readable trace of the combination', async () => {
+  const lock = await createLock([4, 2, 4, 2]);
+  assert.deepEqual(Object.keys(lock), ['check']);
+  assert.doesNotMatch(JSON.stringify(lock) + lock.check.toString(), /4242/);
+});
+
+test('random lock is a valid combination', async () => {
+  const lock = await createLock();
+  const total = await Promise.all([...'0123456789'].map((d) => lock.check(d.repeat(DIGITS))));
+  // Each position holds exactly one digit, so all-same guesses find each position once.
+  assert.equal(total.reduce((a, b) => a + b, 0), DIGITS);
+});
+
+test('formatTime pads minutes and seconds', () => {
+  assert.equal(formatTime(0), '00:00');
+  assert.equal(formatTime(75), '01:15');
+  assert.equal(formatTime(600), '10:00');
+});
+
+test('records: fewer attempts first, then less time', () => {
+  assert.ok(isBetterRecord({ attempts: 5, seconds: 90 }, null));
+  assert.ok(isBetterRecord({ attempts: 4, seconds: 300 }, { attempts: 5, seconds: 10 }));
+  assert.ok(isBetterRecord({ attempts: 5, seconds: 9 }, { attempts: 5, seconds: 10 }));
+  assert.ok(!isBetterRecord({ attempts: 5, seconds: 10 }, { attempts: 5, seconds: 10 }));
+  assert.ok(!isBetterRecord({ attempts: 6, seconds: 1 }, { attempts: 5, seconds: 10 }));
+});
+
+test('both languages define the same texts', () => {
+  assert.deepEqual(Object.keys(TEXT.it).sort(), Object.keys(TEXT.en).sort());
+});
+
+test('language: saved choice, then browser language', () => {
+  assert.equal(pickLanguage('en', 'it-IT'), 'en');
+  assert.equal(pickLanguage(null, 'it-IT'), 'it');
+  assert.equal(pickLanguage(null, 'de-DE'), 'en');
+  assert.equal(pickLanguage('xx', 'it'), 'it');
+});
