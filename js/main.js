@@ -163,9 +163,11 @@ const newGame = async () => {
   setMessage(() => '');
   input.value = '';
   render();
-  lock = await createLock();
+  // Focus before the first await: mobile browsers only open the keyboard for a focus() made
+  // while handling the tap. `busy` blocks guesses until the lock is ready.
   input.disabled = false;
   input.focus();
+  lock = await createLock();
   busy = false;
 };
 
@@ -206,6 +208,7 @@ const submitGuess = async () => {
 
   busy = true;
   input.value = '';
+  input.focus();
   if (!timer) {
     startTime = Date.now();
     timer = setInterval(() => {
@@ -227,7 +230,6 @@ const submitGuess = async () => {
   } else {
     setMessage(() => text.matches(matches));
     if (matches === 0) shake(door);
-    input.focus();
   }
   busy = false;
 };
@@ -241,6 +243,8 @@ input.addEventListener('keydown', (event) => {
 });
 
 button.addEventListener('click', submitGuess);
+// Pressing the button must not move focus out of the field, or the mobile keyboard closes.
+button.addEventListener('mousedown', (event) => event.preventDefault());
 
 langButton.addEventListener('click', () => {
   lang = lang === 'it' ? 'en' : 'it';
