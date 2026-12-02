@@ -9,17 +9,17 @@ _Last updated: 2026-12-03_
 - 2026-12-03: Redesigned as "Apri la cassaforte / Crack the safe": rolling reels, match lamps, handle wheel, door that opens with confetti.
 - 2026-12-03: Combination stored only as HMAC signatures (non-extractable Web Crypto key); ES modules; `npm test` (7 tests); CLAUDE.md added.
 - 2026-12-03: Code-review fixes for the 3D door backface deployed; security review found nothing. All verified on the live site in Chrome.
+- 2026-12-03: User played winning games in Chrome and Safari, desktop and mobile; iCloud Passwords popup gone; old Apps Script web app and Sheet deleted.
+- 2026-12-03: Digits use Zilla Slab lining figures (0 no longer looks like "o"); fonts self-hosted in `fonts/`; SVG favicon; mobile keyboard stays open between guesses.
 
 ## Next steps
 
-1. **User:** play a winning game in Safari (desktop and iPhone) and check that the open door shows no mirrored dials and no flicker.
-2. **User:** check the iCloud Passwords popup stays away in Safari too (only tested in Chrome).
-3. Optionally delete/undeploy the old Apps Script web app and its Google Sheet (in the user's Google account).
-4. Optionally run `/fewer-permission-prompts` (Claude was blocked from starting a local preview server).
+1. **User:** on iPhone, check the keyboard now stays open after tapping the guess button, and reopens after "New game".
+2. Optionally run `/fewer-permission-prompts`.
 
 ## Open questions
 
-- Keep loading fonts from Google Fonts, or self-host them to avoid the external request?
+- None.
 
 ## Decision log
 
@@ -31,3 +31,5 @@ _Last updated: 2026-12-03_
 | 2026-12-03 | Safe theme (enamel green + brass, Bricolage Grotesque + Zilla Slab) | Claude (user asked for fun graphics) |
 | 2026-12-03 | Secret hidden via HMAC with a non-extractable key; no obfuscation or anti-debugger tricks (source is public anyway) | Claude (user asked for "as hidden as possible") |
 | 2026-12-03 | No Claude Code permission rules added to the repo | Claude |
+| 2026-12-03 | Self-host fonts (latin subset only); keep Zilla Slab but with lining figures instead of switching to a mono font | User asked to self-host; Claude chose the figures fix |
+| 2026-12-03 | SVG favicon only (no PNG/apple-touch-icon) | Claude |

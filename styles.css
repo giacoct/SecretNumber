@@ -1,3 +1,18 @@
+/* Self-hosted (latin subset only), SIL Open Font License: see fonts/. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('fonts/bricolage-grotesque-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Zilla Slab';
+  src: url('fonts/zilla-slab-700-latin.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --wall: #dde7e1;
@@ -80,6 +95,16 @@ h1 {
   color: var(--muted);
   line-height: 1.45;
   text-wrap: pretty;
+}
+
+/* Digits: Zilla Slab defaults to old-style figures, whose 0 looks like an "o".
+   Lining, tabular figures are full height and equally wide. */
+.strip span,
+.guess-row input,
+.code {
+  font-family: 'Zilla Slab', Rockwell, serif;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* ---- The safe -------------------------------------------------------- */
@@ -208,9 +233,7 @@ h1 {
   display: grid;
   place-items: center;
   height: var(--cell);
-  font-family: 'Zilla Slab', Rockwell, serif;
   font-size: 2.7rem;
-  font-weight: 700;
   color: var(--cream);
 }
 
@@ -287,9 +310,7 @@ h1 {
   border: 2px solid #9db5ae;
   background: #f7faf8;
   color: var(--ink);
-  font-family: 'Zilla Slab', Rockwell, serif;
   font-size: 1.6rem;
-  font-weight: 700;
   letter-spacing: 0.5em;
   text-align: center;
   text-indent: 0.5em;
@@ -370,9 +391,7 @@ h1 {
 }
 
 .code {
-  font-family: 'Zilla Slab', Rockwell, serif;
   font-size: 1.3rem;
-  font-weight: 700;
   letter-spacing: 0.3em;
 }
 

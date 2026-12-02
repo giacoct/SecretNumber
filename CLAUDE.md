@@ -6,7 +6,9 @@ no backend. Live at https://giacoct.github.io/SecretNumber/
 
 ## Files
 
-- `index.html` – markup; loads `js/main.js` as a module and fonts from Google Fonts.
+- `index.html` – markup; loads `js/main.js` as a module.
+- `fonts/` – self-hosted woff2 (latin subset) for Bricolage Grotesque and Zilla Slab, with their OFL licences.
+- `favicon.svg` – the safe's handle wheel.
 - `styles.css` – all styling and animation (safe door, rolling reels, lamps, wheel).
 - `js/game.js` – pure logic, no DOM: `createLock`, `formatTime`, `isBetterRecord`.
 - `js/i18n.js` – every visible string, Italian and English (`TEXT`, `pickLanguage`).
@@ -35,6 +37,10 @@ Pages lets browsers cache files ~10 minutes: hard-reload (Cmd+Shift+R) to see th
 - **Every string goes in `js/i18n.js` in both languages.** A test checks both have the same keys.
 - **The guess field must not be inside a `<form>`**: iCloud Passwords then offers to autofill it.
   Enter is handled with a keydown listener instead.
+- **The mobile keyboard must stay open between guesses**: the button cancels `mousedown` so focus
+  never leaves the field, and `input.focus()` is only called before the first `await` of a handler
+  (iOS ignores `focus()` made after an await).
+- **Digits use lining, tabular figures** (`font-variant-numeric`): Zilla Slab's default old-style 0 looks like an "o".
 - **Motion is opt-in**: spatial animation only inside `@media (prefers-reduced-motion: no-preference)`
   in CSS, or behind the `motion` media query in `main.js`. Colour changes may always animate.
 - Target evergreen browsers; Baseline widely available features are fine without fallbacks.
