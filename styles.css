@@ -124,17 +124,27 @@ h1 {
     inset 0 1px 0 rgb(255 255 255 / 20%),
     inset 0 0 0 2px rgb(0 0 0 / 18%);
   transform-origin: left center;
-  transform-style: preserve-3d;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: transform 0.95s cubic-bezier(0.25, 0.9, 0.3, 1);
   }
 }
 
-/* Seen from behind, the open door is plain steel, not mirrored dials. */
-.reels,
-.panel {
+/* 3D only while the door is opening, open or closing (main.js toggles .swing),
+   so the reels are painted flat during normal play. */
+.vault.swing .door {
+  transform-style: preserve-3d;
+}
+
+/* Seen from behind, the open door shows no dials or lamps. The wheel and lamps get their own
+   hidden backface because they may still be animating (own compositing layer), and the 1px lift
+   keeps the children from z-fighting with the door's background in the shared 3D context. */
+.vault.swing :is(.reels, .panel, .wheel, .lamp) {
   backface-visibility: hidden;
+}
+
+.vault.swing :is(.reels, .panel) {
+  translate: 0 0 1px;
 }
 
 /* Hinges on the left edge. */

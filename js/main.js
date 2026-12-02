@@ -76,6 +76,14 @@ const turnWheel = (quarters) => {
   wheel.style.rotate = `${wheelQuarters * 90}deg`;
 };
 
+// Leave 3D mode only once the door has finished swinging shut. With reduced motion there is
+// no transition, getAnimations() is empty and this resolves at once.
+const closeDoor = async () => {
+  vault.classList.remove('open');
+  await Promise.all(door.getAnimations().map((animation) => animation.finished.catch(() => {})));
+  if (!vault.classList.contains('open')) vault.classList.remove('swing');
+};
+
 const celebrate = () => {
   if (!motion.matches) return;
   const box = vault.getBoundingClientRect();
@@ -148,7 +156,7 @@ const newGame = async () => {
   clearInterval(timer);
   timer = null;
   timerDisplay.textContent = '00:00';
-  vault.classList.remove('open');
+  closeDoor();
   setReels('?'.repeat(DIGITS));
   setLamps(0);
   log.replaceChildren();
@@ -176,7 +184,7 @@ const win = async (guess) => {
   render();
   turnWheel(4);
   await wait(450);
-  vault.classList.add('open');
+  vault.classList.add('swing', 'open');
   celebrate();
   button.focus();
 };
