@@ -33,12 +33,19 @@ body {
   box-shadow: 0 15px 40px rgb(22 36 71 / 12%);
 }
 
-.timer {
+.corner {
   position: absolute;
   top: 0.8rem;
   right: 0.8rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.timer,
+.lang {
   padding: 0.2rem 0.45rem;
   border-radius: 8px;
+  font: inherit;
   font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -47,8 +54,16 @@ body {
   border: 1px solid var(--line);
 }
 
+.lang {
+  cursor: pointer;
+}
+
+.lang:hover {
+  background: var(--line);
+}
+
 h1 {
-  margin: 0 4.5rem 0.75rem 0;
+  margin: 0 7rem 0.75rem 0;
   font-size: clamp(1.35rem, 4vw, 1.8rem);
 }
 
@@ -93,12 +108,12 @@ h1 {
   50% { transform: translateY(-8px) scale(1.12); }
 }
 
-.guess-form {
+.guess-row {
   display: flex;
   gap: 0.6rem;
 }
 
-.guess-form input {
+.guess-row input {
   flex: 1;
   min-width: 0;
   padding: 0.72rem;
@@ -110,7 +125,7 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.guess-form button {
+.guess-row button {
   border: 0;
   border-radius: 10px;
   padding: 0.72rem 1.2rem;
@@ -121,7 +136,7 @@ h1 {
   cursor: pointer;
 }
 
-.guess-form button:hover {
+.guess-row button:hover {
   background: #2847a8;
 }
 

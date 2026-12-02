@@ -8,29 +8,33 @@
   </head>
   <body>
     <main class="container">
-      <div class="timer" id="timer">00:00</div>
+      <div class="corner">
+        <button id="lang" class="lang" type="button">EN</button>
+        <span id="timer" class="timer">00:00</span>
+      </div>
 
-      <h1>Indovina il numero segreto</h1>
-      <p class="hint">Un numero di 4 cifre. A ogni tentativo ti diciamo quante cifre sono al posto giusto.</p>
+      <h1 data-text="title">Indovina il numero segreto</h1>
+      <p class="hint" data-text="hint">Un numero di 4 cifre. A ogni tentativo ti diciamo quante cifre sono al posto giusto.</p>
 
       <div id="secret" class="secret" aria-live="polite">
         <span>?</span><span>?</span><span>?</span><span>?</span>
       </div>
 
-      <form id="guess-form" class="guess-form" autocomplete="off">
+      <!-- Deliberately not a <form>: password managers (e.g. iCloud Passwords)
+           treat a lone text field inside a form as a login field. -->
+      <div class="guess-row">
         <input
           id="guess-input"
           type="text"
           inputmode="numeric"
           maxlength="4"
-          pattern="\d{4}"
           placeholder="0000"
+          autocomplete="off"
           aria-label="Il tuo tentativo"
-          required
           autofocus
         />
-        <button type="submit">Prova</button>
-      </form>
+        <button id="guess-button" type="button">Prova</button>
+      </div>
 
       <p id="message" class="message" aria-live="polite"></p>
 
