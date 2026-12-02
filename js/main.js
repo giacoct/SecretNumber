@@ -1,18 +1,23 @@
 // UI: wires the lock, the safe door and the texts together. Loaded as a module, so nothing here is global.
-import { DIGITS, createLock, formatTime, isBetterRecord } from './game.js';
+import { DEFAULT_DIGITS, DIGIT_CHOICES, createLock, formatTime, isBetterRecord } from './game.js';
 import { TEXT, pickLanguage } from './i18n.js';
 import { confetti } from './effects.js';
 
 const BEST_KEY = 'secret-number-best';
 const LANG_KEY = 'secret-number-lang';
+const DIGITS_KEY = 'secret-number-digits';
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 
 const $ = (id) => document.getElementById(id);
 const vault = $('vault');
 const door = $('door');
 const wheel = $('wheel');
-const reels = [...door.querySelectorAll('.reel')];
-const lamps = [...door.querySelectorAll('.lamp')];
+const reelBox = $('reels');
+const lampBox = $('lamps');
+const hint = $('hint');
+const menu = $('menu');
+const menuButton = $('menu-button');
+const digitChoices = $('digit-choices');
 const input = $('guess-input');
 const button = $('guess-button');
 const langButton = $('lang');
@@ -24,7 +29,13 @@ const confettiCanvas = $('confetti');
 
 let lang = pickLanguage(localStorage.getItem(LANG_KEY), navigator.language);
 let text = TEXT[lang];
+const savedDigits = Number(localStorage.getItem(DIGITS_KEY));
+let digits = DIGIT_CHOICES.includes(savedDigits) ? savedDigits : DEFAULT_DIGITS;
+let reels = [];
+let lamps = [];
 let lock = null;
+// Bumped by every new game, so a guess or a win still running from the previous game stops.
+let round = 0;
 let attempts = 0;
 let startTime = 0;
 let timer = null;
@@ -38,16 +49,31 @@ const elapsedSeconds = () => Math.floor((Date.now() - startTime) / 1000);
 
 // ---- Effects --------------------------------------------------------------
 
-reels.forEach((reel) => {
-  const strip = document.createElement('span');
-  strip.className = 'strip';
-  for (const symbol of '0123456789?') {
-    const cell = document.createElement('span');
-    cell.textContent = symbol;
-    strip.append(cell);
-  }
-  reel.append(strip);
-});
+/** Gives the door one reel and one lamp per digit. */
+const buildDoor = () => {
+  if (reels.length === digits) return;
+  reels = Array.from({ length: digits }, (_, i) => {
+    const reel = document.createElement('span');
+    const strip = document.createElement('span');
+    reel.className = 'reel';
+    reel.style.setProperty('--i', i);
+    strip.className = 'strip';
+    for (const symbol of '0123456789?') {
+      const cell = document.createElement('span');
+      cell.textContent = symbol;
+      strip.append(cell);
+    }
+    reel.append(strip);
+    return reel;
+  });
+  lamps = Array.from({ length: digits }, () => {
+    const lamp = document.createElement('span');
+    lamp.className = 'lamp';
+    return lamp;
+  });
+  reelBox.replaceChildren(...reels);
+  lampBox.replaceChildren(...lamps);
+};
 
 /** Rolls each reel to its character ('?' is the blank position). */
 const setReels = (value) => {
@@ -92,9 +118,12 @@ const celebrate = () => {
 
 // ---- Text -----------------------------------------------------------------
 
+// One record per combination length; 4 keeps the key it had before lengths could change.
+const bestKey = () => (digits === DEFAULT_DIGITS ? BEST_KEY : `${BEST_KEY}-${digits}`);
+
 const loadBest = () => {
   try {
-    return JSON.parse(localStorage.getItem(BEST_KEY));
+    return JSON.parse(localStorage.getItem(bestKey()));
   } catch {
     return null;
   }
@@ -110,6 +139,7 @@ const setMessage = (getText, tone = '') => {
 const render = () => {
   document.documentElement.lang = lang;
   document.title = text.title;
+  hint.textContent = text.hint(digits);
   document.querySelectorAll('[data-text]').forEach((element) => {
     element.textContent = text[element.dataset.text];
   });
@@ -123,7 +153,7 @@ const render = () => {
   });
   messageEl.textContent = message();
   const best = loadBest();
-  bestDisplay.textContent = best ? text.best(best.attempts, formatTime(best.seconds)) : text.noBest;
+  bestDisplay.textContent = best ? text.best(digits, best.attempts, formatTime(best.seconds)) : text.noBest(digits);
 };
 
 const addAttempt = (guess, matches) => {
@@ -137,7 +167,7 @@ const addAttempt = (guess, matches) => {
   miniLamps.dataset.matches = matches;
   miniLamps.setAttribute('role', 'img');
   miniLamps.setAttribute('aria-label', text.matches(matches));
-  for (let i = 0; i < DIGITS; i += 1) {
+  for (let i = 0; i < digits; i += 1) {
     const dot = document.createElement('span');
     if (i < matches) dot.className = 'on';
     miniLamps.append(dot);
@@ -150,24 +180,34 @@ const addAttempt = (guess, matches) => {
 // ---- Game flow ------------------------------------------------------------
 
 const newGame = async () => {
+  const thisRound = ++round;
   busy = true;
+  lock = null;
   gameOver = false;
   attempts = 0;
   clearInterval(timer);
   timer = null;
   timerDisplay.textContent = '00:00';
   closeDoor();
-  setReels('?'.repeat(DIGITS));
+  buildDoor();
+  setReels('?'.repeat(digits));
   setLamps(0);
   log.replaceChildren();
   setMessage(() => '');
   input.value = '';
+  input.maxLength = digits;
+  input.placeholder = '0'.repeat(digits);
+  digitChoices.querySelectorAll('button').forEach((choice) => {
+    choice.setAttribute('aria-pressed', Number(choice.textContent) === digits);
+  });
   render();
   // Focus before the first await: mobile browsers only open the keyboard for a focus() made
   // while handling the tap. `busy` blocks guesses until the lock is ready.
   input.disabled = false;
   input.focus();
-  lock = await createLock();
+  const newLock = await createLock(digits);
+  if (thisRound !== round) return;
+  lock = newLock;
   busy = false;
 };
 
@@ -176,7 +216,7 @@ const win = async (guess) => {
   clearInterval(timer);
   const result = { attempts, seconds: elapsedSeconds() };
   const isBest = isBetterRecord(result, loadBest());
-  if (isBest) localStorage.setItem(BEST_KEY, JSON.stringify(result));
+  if (isBest) localStorage.setItem(bestKey(), JSON.stringify(result));
 
   input.disabled = true;
   setMessage(
@@ -185,7 +225,9 @@ const win = async (guess) => {
   );
   render();
   turnWheel(4);
+  const thisRound = round;
   await wait(450);
+  if (thisRound !== round) return;
   vault.classList.add('swing', 'open');
   celebrate();
   button.focus();
@@ -199,8 +241,8 @@ const submitGuess = async () => {
   }
 
   const guess = input.value;
-  if (guess.length !== DIGITS) {
-    setMessage(() => text.tooShort, 'error');
+  if (guess.length !== digits) {
+    setMessage(() => text.tooShort(digits), 'error');
     shake(input);
     input.focus();
     return;
@@ -216,16 +258,18 @@ const submitGuess = async () => {
     }, 1000);
   }
   attempts += 1;
+  const thisRound = round;
 
   setLamps(0);
   setReels(guess);
   turnWheel(1);
   // Let the reels finish rolling before the lamps answer.
   const [matches] = await Promise.all([lock.check(guess), wait(850)]);
+  if (thisRound !== round) return; // A new game started meanwhile: it owns `busy` now.
   setLamps(matches);
   addAttempt(guess, matches);
 
-  if (matches === DIGITS) {
+  if (matches === digits) {
     await win(guess);
   } else {
     setMessage(() => text.matches(matches));
@@ -235,7 +279,7 @@ const submitGuess = async () => {
 };
 
 input.addEventListener('input', () => {
-  input.value = input.value.replace(/\D/g, '').slice(0, DIGITS);
+  input.value = input.value.replace(/\D/g, '').slice(0, digits);
 });
 
 input.addEventListener('keydown', (event) => {
@@ -252,5 +296,37 @@ langButton.addEventListener('click', () => {
   localStorage.setItem(LANG_KEY, lang);
   render();
 });
+
+// ---- Menu -----------------------------------------------------------------
+
+// Close the menu before newGame(), which moves focus to the field (and reopens the mobile keyboard).
+const restart = () => {
+  menu.hidePopover();
+  newGame();
+};
+
+$('restart').addEventListener('click', restart);
+
+for (const choice of DIGIT_CHOICES) {
+  const option = document.createElement('button');
+  option.type = 'button';
+  option.className = 'digit-choice';
+  option.textContent = choice;
+  option.addEventListener('click', () => {
+    digits = choice;
+    localStorage.setItem(DIGITS_KEY, digits);
+    restart();
+  });
+  digitChoices.append(option);
+}
+
+// Without CSS anchor positioning, place the menu under its button from script.
+if (!CSS.supports('position-area: block-end')) {
+  menu.addEventListener('toggle', (event) => {
+    if (event.newState !== 'open') return;
+    const box = menuButton.getBoundingClientRect();
+    Object.assign(menu.style, { inset: 'auto', left: `${box.left}px`, top: `${box.bottom + 6}px` });
+  });
+}
 
 newGame();

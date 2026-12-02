@@ -1,7 +1,7 @@
 # Apri la cassaforte / Crack the safe
 
-A small static guessing game: find a 4-digit combination; after each guess a lamp lights for
-every digit in the right place. Plain HTML/CSS/ES modules, no build step, no dependencies,
+A small static guessing game: find a combination (4 digits by default, 3–6 from the menu);
+after each guess a lamp lights for every digit in the right place. Plain HTML/CSS/ES modules, no build step, no dependencies,
 no backend. Live at https://giacoct.github.io/SecretNumber/
 
 ## Files
@@ -10,9 +10,10 @@ no backend. Live at https://giacoct.github.io/SecretNumber/
 - `fonts/` – self-hosted woff2 (latin subset) for Bricolage Grotesque and Zilla Slab, with their OFL licences.
 - `favicon.svg` – the safe's handle wheel.
 - `styles.css` – all styling and animation (safe door, rolling reels, lamps, wheel).
-- `js/game.js` – pure logic, no DOM: `createLock`, `formatTime`, `isBetterRecord`.
+- `js/game.js` – pure logic, no DOM: `DIGIT_CHOICES`, `createLock`, `formatTime`, `isBetterRecord`.
 - `js/i18n.js` – every visible string, Italian and English (`TEXT`, `pickLanguage`).
-- `js/main.js` – UI wiring, game flow, localStorage (record and language).
+- `js/main.js` – UI wiring, game flow, menu (new safe, number of digits), localStorage
+  (language, digit count, one record per digit count).
 - `js/effects.js` – confetti canvas.
 - `tests/game.test.js` – `node:test` tests for `game.js` and `i18n.js`.
 - `STATUS.md` – session hand-off: current state, next steps, decision log.

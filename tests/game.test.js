@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DIGITS, createLock, formatTime, isBetterRecord } from '../js/game.js';
+import { DIGIT_CHOICES, createLock, formatTime, isBetterRecord } from '../js/game.js';
 import { TEXT, pickLanguage } from '../js/i18n.js';
 
 test('lock counts digits in the right place', async () => {
-  const lock = await createLock([7, 1, 8, 0]);
+  const lock = await createLock(4, [7, 1, 8, 0]);
   assert.equal(await lock.check('7180'), 4);
   assert.equal(await lock.check('7100'), 3);
   assert.equal(await lock.check('1234'), 0);
@@ -12,16 +12,18 @@ test('lock counts digits in the right place', async () => {
 });
 
 test('lock keeps no readable trace of the combination', async () => {
-  const lock = await createLock([4, 2, 4, 2]);
+  const lock = await createLock(4, [4, 2, 4, 2]);
   assert.deepEqual(Object.keys(lock), ['check']);
   assert.doesNotMatch(JSON.stringify(lock) + lock.check.toString(), /4242/);
 });
 
-test('random lock is a valid combination', async () => {
-  const lock = await createLock();
-  const total = await Promise.all([...'0123456789'].map((d) => lock.check(d.repeat(DIGITS))));
-  // Each position holds exactly one digit, so all-same guesses find each position once.
-  assert.equal(total.reduce((a, b) => a + b, 0), DIGITS);
+test('random lock is a valid combination of every length', async () => {
+  for (const length of DIGIT_CHOICES) {
+    const lock = await createLock(length);
+    const total = await Promise.all([...'0123456789'].map((d) => lock.check(d.repeat(length))));
+    // Each position holds exactly one digit, so all-same guesses find each position once.
+    assert.equal(total.reduce((a, b) => a + b, 0), length);
+  }
 });
 
 test('formatTime pads minutes and seconds', () => {

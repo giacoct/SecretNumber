@@ -1,6 +1,8 @@
 // Pure game logic, no DOM: imported by main.js and by the tests.
 
-export const DIGITS = 4;
+/** Combination lengths the player can choose from the menu. */
+export const DIGIT_CHOICES = [3, 4, 5, 6];
+export const DEFAULT_DIGITS = 4;
 
 const encoder = new TextEncoder();
 
@@ -13,14 +15,14 @@ const label = (position, digit) => encoder.encode(`${position}:${digit}`);
  * Creates a combination lock. The digits are never stored: each one is turned into an
  * HMAC signature with a key the browser refuses to export, so neither the console nor the
  * debugger's scope view shows the combination. The only way to learn it is to guess.
- * `digits` exists for tests; the game always uses a random combination.
+ * `digits` exists for tests; the game always uses a random combination of `length` digits.
  */
-export async function createLock(digits = Array.from({ length: DIGITS }, randomDigit)) {
+export async function createLock(length, digits = Array.from({ length }, randomDigit)) {
   const key = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
   const signatures = await Promise.all(digits.map((digit, i) => crypto.subtle.sign('HMAC', key, label(i, digit))));
 
   return {
-    /** How many digits of `guess` (a string of DIGITS digits) are in the right place. */
+    /** How many digits of `guess` (a string as long as the combination) are in the right place. */
     async check(guess) {
       const hits = await Promise.all(
         [...guess].map((digit, i) => crypto.subtle.verify('HMAC', key, signatures[i], label(i, digit))),

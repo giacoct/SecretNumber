@@ -7,10 +7,11 @@ _Last updated: 2026-12-03_
 - 2026-12-02/03: Fully static site (no Apps Script/Sheet); IT/EN; redesigned as "Crack the safe" (reels, lamps, wheel, opening door, confetti); combination kept only as HMAC signatures; `npm test` (7 tests); CLAUDE.md.
 - 2026-12-03: User played winning games in Chrome and Safari, desktop and mobile; iCloud Passwords popup gone; old Apps Script web app and Sheet deleted.
 - 2026-12-03: Digits use Zilla Slab lining figures (0 no longer looks like "o"); fonts self-hosted in `fonts/`; SVG favicon; mobile keyboard stays open between guesses (user confirmed on iPhone).
+- 2026-12-03: Menu (popover under a "Menu" chip): new safe, and 3/4/5/6 digits. Reels and lamps are built per length; choice remembered; one record per length (4 keeps the old storage key).
 
 ## Next steps
 
-1. Optionally run `/fewer-permission-prompts`.
+1. Play a 5- or 6-digit game on iPhone to check the menu and the narrow reels on a real phone.
 
 ## Open questions
 
@@ -28,3 +29,6 @@ _Last updated: 2026-12-03_
 | 2026-12-03 | No Claude Code permission rules added to the repo | Claude |
 | 2026-12-03 | Self-host fonts (latin subset only); keep Zilla Slab but with lining figures instead of switching to a mono font | User asked to self-host; Claude chose the figures fix |
 | 2026-12-03 | SVG favicon only (no PNG/apple-touch-icon) | Claude |
+| 2026-12-03 | Menu offers 3–6 digits; picking one starts a new safe at once; records kept per length | Claude (user asked for restart + digit count) |
+| 2026-12-03 | Menu is a popover with plain buttons (no ARIA menu role / arrow keys); anchor positioning with a script fallback | Claude |
+| 2026-12-03 | No `/fewer-permission-prompts` | User |
