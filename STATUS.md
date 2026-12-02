@@ -10,12 +10,11 @@ _Last updated: 2026-12-03_
 - 2026-12-03: Combination stored only as HMAC signatures (non-extractable Web Crypto key); ES modules; `npm test` (7 tests); CLAUDE.md added.
 - 2026-12-03: Code-review fixes for the 3D door backface deployed; security review found nothing. All verified on the live site in Chrome.
 - 2026-12-03: User played winning games in Chrome and Safari, desktop and mobile; iCloud Passwords popup gone; old Apps Script web app and Sheet deleted.
-- 2026-12-03: Digits use Zilla Slab lining figures (0 no longer looks like "o"); fonts self-hosted in `fonts/`; SVG favicon; mobile keyboard stays open between guesses.
+- 2026-12-03: Digits use Zilla Slab lining figures (0 no longer looks like "o"); fonts self-hosted in `fonts/`; SVG favicon; mobile keyboard stays open between guesses (user confirmed on iPhone).
 
 ## Next steps
 
-1. **User:** on iPhone, check the keyboard now stays open after tapping the guess button, and reopens after "New game".
-2. Optionally run `/fewer-permission-prompts`.
+1. Optionally run `/fewer-permission-prompts`.
 
 ## Open questions
 
