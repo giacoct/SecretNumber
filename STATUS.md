@@ -4,11 +4,7 @@ _Last updated: 2026-12-03_
 
 ## Where things stand
 
-- 2026-12-02: Removed the Apps Script backend, Google Sheet log and name screen; the game is a fully static site on GitHub Pages.
-- 2026-12-02: Guess field taken out of `<form>` (stops the iCloud Passwords popup); Italian/English with IT/EN toggle.
-- 2026-12-03: Redesigned as "Apri la cassaforte / Crack the safe": rolling reels, match lamps, handle wheel, door that opens with confetti.
-- 2026-12-03: Combination stored only as HMAC signatures (non-extractable Web Crypto key); ES modules; `npm test` (7 tests); CLAUDE.md added.
-- 2026-12-03: Code-review fixes for the 3D door backface deployed; security review found nothing. All verified on the live site in Chrome.
+- 2026-12-02/03: Fully static site (no Apps Script/Sheet); IT/EN; redesigned as "Crack the safe" (reels, lamps, wheel, opening door, confetti); combination kept only as HMAC signatures; `npm test` (7 tests); CLAUDE.md.
 - 2026-12-03: User played winning games in Chrome and Safari, desktop and mobile; iCloud Passwords popup gone; old Apps Script web app and Sheet deleted.
 - 2026-12-03: Digits use Zilla Slab lining figures (0 no longer looks like "o"); fonts self-hosted in `fonts/`; SVG favicon; mobile keyboard stays open between guesses (user confirmed on iPhone).
 
