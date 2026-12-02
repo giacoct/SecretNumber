@@ -8,50 +8,35 @@
   </head>
   <body>
     <main class="container">
-      <div class="timer-overlay" id="timer-display">00:00</div>
+      <div class="timer" id="timer">00:00</div>
 
-      <section id="start-screen">
-        <h1>Indovina il numero segreto</h1>
-        <p class="hint">Prima di iniziare, inserisci il tuo nome.</p>
-        <form id="start-form" class="guess-form" autocomplete="off">
-          <label for="name-input">Nome</label>
-          <input id="name-input" name="name" type="text" maxlength="24" placeholder="Il tuo nome" required />
-          <button type="submit">Inizia a giocare</button>
-        </form>
-      </section>
+      <h1>Indovina il numero segreto</h1>
+      <p class="hint">Un numero di 4 cifre. A ogni tentativo ti diciamo quante cifre sono al posto giusto.</p>
 
-      <section id="game-screen" class="hidden">
-        <h1>Indovina il numero segreto</h1>
-        <p class="hint">Inserisci un numero di 4 cifre. Ti diremo quante cifre sono nella posizione corretta.</p>
-        <p class="hint">Giocatore: <strong id="player-name"></strong></p>
+      <div id="secret" class="secret" aria-live="polite">
+        <span>?</span><span>?</span><span>?</span><span>?</span>
+      </div>
 
-        <section class="secret-card" aria-live="polite">
-          <div id="secret-display" class="secret-value">••••</div>
-        </section>
+      <form id="guess-form" class="guess-form" autocomplete="off">
+        <input
+          id="guess-input"
+          type="text"
+          inputmode="numeric"
+          maxlength="4"
+          pattern="\d{4}"
+          placeholder="0000"
+          aria-label="Il tuo tentativo"
+          required
+          autofocus
+        />
+        <button type="submit">Prova</button>
+      </form>
 
-        <form id="guess-form" class="guess-form" autocomplete="off">
-          <label for="guess-input">Il tuo tentativo</label>
-          <input
-            id="guess-input"
-            name="guess"
-            type="text"
-            inputmode="numeric"
-            maxlength="4"
-            pattern="\d{4}"
-            placeholder="0000"
-            required
-          />
-          <button type="submit">Prova</button>
-        </form>
+      <p id="message" class="message" aria-live="polite"></p>
 
-        <p id="message" class="message" aria-live="polite"></p>
+      <ol id="attempts" class="attempts"></ol>
 
-        <section>
-          <ul id="attempts-list" class="attempts-list"></ul>
-        </section>
-      </section>
-
-      <p id="record-display" class="record-line">Record assoluto: caricamento...</p>
+      <p id="best" class="best"></p>
     </main>
 
     <script src="script.js"></script>

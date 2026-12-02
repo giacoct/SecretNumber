@@ -1,6 +1,13 @@
 :root {
   color-scheme: light;
   font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --ink: #162447;
+  --muted: #4a5d7e;
+  --accent: #3359c9;
+  --soft: #f5f8ff;
+  --line: #dce6ff;
+  --success: #0a8f4e;
+  --error: #b23a48;
 }
 
 * {
@@ -13,23 +20,20 @@ body {
   display: grid;
   place-items: center;
   background: linear-gradient(145deg, #f6f8ff, #ecf4ff);
-  color: #162447;
+  color: var(--ink);
 }
 
 .container {
   position: relative;
-  width: min(92vw, 540px);
+  width: min(92vw, 480px);
+  margin: 1.5rem 0;
   background: #fff;
   border-radius: 16px;
   padding: 1.5rem;
   box-shadow: 0 15px 40px rgb(22 36 71 / 12%);
 }
 
-.hidden {
-  display: none;
-}
-
-.timer-overlay {
+.timer {
   position: absolute;
   top: 0.8rem;
   right: 0.8rem;
@@ -37,96 +41,144 @@ body {
   border-radius: 8px;
   font-size: 0.8rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   background: #eef3ff;
   color: #28408a;
-  border: 1px solid #d5e0ff;
+  border: 1px solid var(--line);
 }
 
 h1 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  margin: 0 4.5rem 0.75rem 0;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
 }
 
 .hint {
   margin-top: 0;
-  color: #4a5d7e;
+  color: var(--muted);
 }
 
-.secret-card {
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  padding: 1rem;
+.secret {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 1.25rem 0;
+}
+
+.secret span {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 4rem;
   border-radius: 12px;
-  background: #f5f8ff;
-  border: 1px solid #dce6ff;
-}
-
-.secret-value {
   font-size: 2rem;
   font-weight: 800;
-  letter-spacing: 0.45rem;
-  text-align: center;
+  background: var(--soft);
+  border: 2px solid var(--line);
+  color: #8a9bc4;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.secret.win span {
+  background: #e7f8ef;
+  border-color: #8fd8b2;
+  color: var(--success);
+  animation: pop 0.45s ease both;
+}
+
+.secret.win span:nth-child(2) { animation-delay: 0.08s; }
+.secret.win span:nth-child(3) { animation-delay: 0.16s; }
+.secret.win span:nth-child(4) { animation-delay: 0.24s; }
+
+@keyframes pop {
+  50% { transform: translateY(-8px) scale(1.12); }
 }
 
 .guess-form {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.65rem;
-  align-items: end;
-}
-
-.guess-form label {
-  font-weight: 600;
+  display: flex;
+  gap: 0.6rem;
 }
 
 .guess-form input {
+  flex: 1;
+  min-width: 0;
   padding: 0.72rem;
   border-radius: 10px;
   border: 1px solid #b7c7ea;
-  font-size: 1rem;
+  font-size: 1.25rem;
+  letter-spacing: 0.4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .guess-form button {
   border: 0;
   border-radius: 10px;
-  padding: 0.72rem 1rem;
+  padding: 0.72rem 1.2rem;
+  font-size: 1rem;
   font-weight: 700;
-  background: #3359c9;
+  background: var(--accent);
   color: #fff;
   cursor: pointer;
-  justify-self: start;
+}
+
+.guess-form button:hover {
+  background: #2847a8;
 }
 
 .message {
   min-height: 1.35rem;
   margin: 0.75rem 0 0;
-  color: #0a8f4e;
   font-weight: 600;
 }
 
-.attempts-list {
+.message.success { color: var(--success); }
+.message.error { color: var(--error); }
+
+.attempts {
   list-style: none;
-  margin: 0.6rem 0 0;
+  margin: 0.75rem 0 0;
   padding: 0;
   display: grid;
   gap: 0.45rem;
+  max-height: 18rem;
+  overflow-y: auto;
 }
 
-.attempts-list li {
+.attempts li {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.65rem 0.8rem;
+  align-items: center;
+  padding: 0.55rem 0.8rem;
   border-radius: 10px;
-  background: #f6f9ff;
+  background: var(--soft);
   border: 1px solid #e1e9fc;
+  animation: slide-in 0.25s ease;
 }
 
+.attempts .guess {
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
 
-.record-line {
+.attempts .dots {
+  color: var(--accent);
+  letter-spacing: 0.2rem;
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.best {
   margin: 1rem 0 0;
   padding-top: 0.8rem;
   border-top: 1px solid #e3eafc;
   font-size: 0.9rem;
   color: #3e5276;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }

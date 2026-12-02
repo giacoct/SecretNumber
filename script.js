@@ -1,246 +1,151 @@
-const startScreen = document.getElementById('start-screen');
-const gameScreen = document.getElementById('game-screen');
-const startForm = document.getElementById('start-form');
-const nameInput = document.getElementById('name-input');
-const playerName = document.getElementById('player-name');
-const timerDisplay = document.getElementById('timer-display');
-const recordDisplay = document.getElementById('record-display');
+const DIGITS = 4;
+const BEST_KEY = 'secret-number-best';
 
-const secretDisplay = document.getElementById('secret-display');
-const guessForm = document.getElementById('guess-form');
-const guessInput = document.getElementById('guess-input');
-const attemptsList = document.getElementById('attempts-list');
+const secretDisplay = document.getElementById('secret');
+const form = document.getElementById('guess-form');
+const input = document.getElementById('guess-input');
+const button = form.querySelector('button');
 const message = document.getElementById('message');
-const submitButton = guessForm.querySelector('button');
+const attemptsList = document.getElementById('attempts');
+const timerDisplay = document.getElementById('timer');
+const bestDisplay = document.getElementById('best');
 
-const APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxYo-XGqjBNtDdJCszxPf4aQZDpFfvRffjFlTTr3f7qHikLrpWTPzdODwmEL6BOaZu5SA/exec';
-
-let gameId = '';
-let gameOver = false;
-let currentName = '';
+let secret = '';
+let attempts = 0;
 let startTime = 0;
-let timerInterval = null;
-let prefetchedGamePromise = null;
+let timer = null;
+let gameOver = false;
 
-const formatElapsed = (seconds) => {
-  const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
-  const secs = String(seconds % 60).padStart(2, '0');
-  return `${mins}:${secs}`;
-};
+const formatTime = (seconds) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
-const getElapsedSeconds = () => Math.floor((Date.now() - startTime) / 1000);
+const elapsedSeconds = () => Math.floor((Date.now() - startTime) / 1000);
 
-const fetchJson = async (url) => {
-  const response = await fetch(url);
-  return response.json();
-};
+const countMatches = (guess) => [...guess].filter((digit, i) => digit === secret[i]).length;
 
-const fetchAbsoluteRecord = async () => {
-  if (!APPS_SCRIPT_WEBAPP_URL) {
-    recordDisplay.textContent = 'Record assoluto: endpoint non configurato';
-    return null;
-  }
-
+const loadBest = () => {
   try {
-    const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?action=record`);
-
-    if (!data.ok || !data.record) {
-      recordDisplay.textContent = 'Record assoluto: non disponibile';
-      return null;
-    }
-
-    recordDisplay.textContent = `Record assoluto: ${data.record.attempts} tentativi in ${formatElapsed(data.record.timeSeconds)}`;
-    return data.record;
-  } catch (error) {
-    recordDisplay.textContent = 'Record assoluto: non disponibile';
-    console.error('Errore nel recupero record:', error);
+    return JSON.parse(localStorage.getItem(BEST_KEY));
+  } catch {
     return null;
   }
 };
 
-const requestNewGameId = async () => {
-  const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?action=start`);
-
-  if (!data.ok || !data.gameId) {
-    throw new Error(data.error || 'Impossibile avviare la partita');
-  }
-
-  return data.gameId;
+const showBest = () => {
+  const best = loadBest();
+  bestDisplay.textContent = best
+    ? `Il tuo record: ${best.attempts} tentativi in ${formatTime(best.seconds)}`
+    : 'Nessun record ancora: fai il primo!';
 };
 
-const prefetchGame = () => {
-  if (!APPS_SCRIPT_WEBAPP_URL) {
-    prefetchedGamePromise = null;
-    return;
-  }
-
-  if (!prefetchedGamePromise) {
-    prefetchedGamePromise = requestNewGameId().catch((error) => {
-      prefetchedGamePromise = null;
-      throw error;
-    });
-  }
+const saveIfBest = (result) => {
+  const best = loadBest();
+  const isBest =
+    !best || result.attempts < best.attempts || (result.attempts === best.attempts && result.seconds < best.seconds);
+  if (isBest) localStorage.setItem(BEST_KEY, JSON.stringify(result));
+  return isBest;
 };
 
-const consumePrefetchedGame = async () => {
-  if (!prefetchedGamePromise) {
-    return requestNewGameId();
-  }
-
-  const readyId = await prefetchedGamePromise;
-  prefetchedGamePromise = null;
-  prefetchGame();
-  return readyId;
+const showSecret = (value) => {
+  secretDisplay.querySelectorAll('span').forEach((span, i) => {
+    span.textContent = value[i];
+  });
 };
 
-const warmupDuringLogin = () => {
-  fetchAbsoluteRecord();
-  prefetchGame();
+const setMessage = (text, tone = '') => {
+  message.textContent = text;
+  message.className = `message ${tone}`;
 };
-
-const startTimer = () => {
-  clearInterval(timerInterval);
-  startTime = Date.now();
-  timerDisplay.textContent = '00:00';
-
-  timerInterval = setInterval(() => {
-    timerDisplay.textContent = formatElapsed(getElapsedSeconds());
-  }, 1000);
-};
-
-const stopTimer = () => {
-  clearInterval(timerInterval);
-  timerInterval = null;
-};
-
-const formatMatchText = (matches) => (matches === 1 ? '1 cifra corretta' : `${matches} cifre corrette`);
 
 const addAttempt = (guess, matches) => {
-  const listItem = document.createElement('li');
-  const guessValue = document.createElement('span');
-  const resultValue = document.createElement('span');
+  const item = document.createElement('li');
+  const guessText = document.createElement('span');
+  const dots = document.createElement('span');
 
-  guessValue.textContent = guess;
-  resultValue.textContent = formatMatchText(matches);
+  guessText.className = 'guess';
+  guessText.textContent = guess;
+  dots.className = 'dots';
+  dots.textContent = '●'.repeat(matches) + '○'.repeat(DIGITS - matches);
+  dots.setAttribute('aria-label', matches === 1 ? '1 cifra al posto giusto' : `${matches} cifre al posto giusto`);
 
-  listItem.append(guessValue, resultValue);
-  attemptsList.prepend(listItem);
+  item.append(guessText, dots);
+  attemptsList.prepend(item);
 };
 
-const resetGameUi = () => {
+const newGame = () => {
+  secret = String(Math.floor(Math.random() * 10 ** DIGITS)).padStart(DIGITS, '0');
+  attempts = 0;
   gameOver = false;
-  gameId = '';
+  clearInterval(timer);
+  timer = null;
+  timerDisplay.textContent = '00:00';
+  secretDisplay.classList.remove('win');
+  showSecret('?'.repeat(DIGITS));
   attemptsList.innerHTML = '';
-  message.textContent = '';
-  message.style.color = '#162447';
-  secretDisplay.textContent = '••••';
-  guessInput.value = '';
-  guessInput.disabled = true;
-  submitButton.disabled = true;
-  submitButton.textContent = 'Prova';
+  setMessage('');
+  input.disabled = false;
+  input.value = '';
+  button.textContent = 'Prova';
+  showBest();
+  input.focus();
 };
 
-const startNewGame = async () => {
-  resetGameUi();
+const win = () => {
+  gameOver = true;
+  clearInterval(timer);
+  const result = { attempts, seconds: elapsedSeconds() };
+  const isBest = saveIfBest(result);
 
-  if (!APPS_SCRIPT_WEBAPP_URL) {
-    message.textContent = 'Endpoint non configurato.';
-    message.style.color = '#b23a48';
-    return;
-  }
-
-  try {
-    gameId = await consumePrefetchedGame();
-    guessInput.disabled = false;
-    submitButton.disabled = false;
-    startTimer();
-    guessInput.focus();
-  } catch (error) {
-    message.textContent = 'Errore di connessione: impossibile avviare la partita.';
-    message.style.color = '#b23a48';
-    console.error('Errore avvio partita:', error);
-  }
+  showSecret(secret);
+  secretDisplay.classList.add('win');
+  setMessage(
+    `🎉 Hai vinto in ${attempts} ${attempts === 1 ? 'tentativo' : 'tentativi'} e ${formatTime(result.seconds)}!` +
+      (isBest ? ' Nuovo record!' : ''),
+    'success',
+  );
+  input.disabled = true;
+  button.textContent = 'Nuova partita';
+  button.focus();
+  showBest();
 };
 
-startForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-
-  const name = nameInput.value.trim();
-  if (!name) {
-    return;
-  }
-
-  currentName = name;
-  playerName.textContent = currentName;
-  startScreen.classList.add('hidden');
-  gameScreen.classList.remove('hidden');
-  await startNewGame();
+input.addEventListener('input', () => {
+  input.value = input.value.replace(/\D/g, '').slice(0, DIGITS);
 });
 
-guessInput.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    submitButton.click();
-  }
-});
-
-guessForm.addEventListener('submit', async (event) => {
+form.addEventListener('submit', (event) => {
   event.preventDefault();
 
   if (gameOver) {
-    await startNewGame();
+    newGame();
     return;
   }
 
-  const guess = guessInput.value.trim();
-
-  if (!/^\d{4}$/.test(guess)) {
-    message.textContent = 'Inserisci esattamente 4 cifre numeriche.';
-    message.style.color = '#b23a48';
+  const guess = input.value;
+  if (guess.length !== DIGITS) {
+    setMessage(`Inserisci esattamente ${DIGITS} cifre.`, 'error');
     return;
   }
 
-  if (!gameId) {
-    message.textContent = 'Partita non disponibile. Avviane una nuova.';
-    message.style.color = '#b23a48';
+  if (!timer) {
+    startTime = Date.now();
+    timer = setInterval(() => {
+      timerDisplay.textContent = formatTime(elapsedSeconds());
+    }, 1000);
+  }
+
+  attempts += 1;
+  const matches = countMatches(guess);
+  addAttempt(guess, matches);
+
+  if (matches === DIGITS) {
+    win();
     return;
   }
 
-  submitButton.disabled = true;
-
-  try {
-    const params = new URLSearchParams({ action: 'guess', gameId, guess, name: currentName });
-    const data = await fetchJson(`${APPS_SCRIPT_WEBAPP_URL}?${params.toString()}`);
-
-    if (!data.ok) {
-      throw new Error(data.error || 'Errore durante la verifica del tentativo');
-    }
-
-    addAttempt(guess, Number(data.matches || 0));
-
-    if (data.win) {
-      gameOver = true;
-      stopTimer();
-      secretDisplay.textContent = String(data.secret || '****');
-      message.textContent = `Hai vinto! Con ${data.attempts} tentativi in ${formatElapsed(Number(data.timeSeconds || 0))}`;
-      message.style.color = '#0a8f4e';
-      guessInput.disabled = true;
-      submitButton.textContent = 'Nuova partita';
-      setTimeout(fetchAbsoluteRecord, 1200);
-      return;
-    }
-
-    message.textContent = 'Riprova!';
-    message.style.color = '#162447';
-    guessInput.value = '';
-    guessInput.focus();
-  } catch (error) {
-    message.textContent = 'Errore di connessione durante il tentativo.';
-    message.style.color = '#b23a48';
-    console.error('Errore tentativo:', error);
-  } finally {
-    submitButton.disabled = false;
-  }
+  setMessage(matches === 0 ? 'Nessuna cifra al posto giusto. Riprova!' : 'Riprova!');
+  input.value = '';
+  input.focus();
 });
 
-warmupDuringLogin();
+newGame();
