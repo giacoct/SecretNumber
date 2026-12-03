@@ -368,28 +368,29 @@ h1 {
   padding-left: 0.35rem;
 }
 
-/* Lamps sit in a ring, not a row: the lit ones count matches but don't say which positions.
-   Each lamp needs --i (its index) and its ring --n (how many lamps). */
+/* Lamps sit on the corners of a polygon, not in a row: the lit ones count matches but don't
+   say which positions. main.js sets --w/--h on the group and --x/--y on each lamp, measured
+   in sides of the polygon; --side and --dot set the size. */
 .lamps,
 .mini-lamps {
   position: relative;
   flex: none;
-  width: calc(2 * var(--radius) + var(--dot));
-  aspect-ratio: 1;
+  width: calc(var(--w) * var(--side) + var(--dot));
+  height: calc(var(--h) * var(--side) + var(--dot));
 }
 
 :is(.lamps, .mini-lamps) > span {
-  --angle: calc(var(--i) / var(--n) * 1turn);
   position: absolute;
-  inset: calc(50% - var(--dot) / 2);
+  left: calc(var(--x) * var(--side));
+  top: calc(var(--y) * var(--side));
+  width: var(--dot);
+  height: var(--dot);
   border-radius: 50%;
-  /* Turn back after moving out, so every lamp's highlight points the same way. */
-  transform: rotate(var(--angle)) translateY(calc(-1 * var(--radius))) rotate(calc(-1 * var(--angle)));
 }
 
 .lamps {
   --dot: 18px;
-  --radius: 24px;
+  --side: 28px;
 }
 
 .lamp {
@@ -491,6 +492,8 @@ h1 {
 }
 
 .message {
+  border-radius: 4px; /* for the first-guess highlight */
+  transform-origin: left center;
   min-height: 1.5em;
   margin: 0.8rem 0 0;
   font-weight: 600;
@@ -539,7 +542,7 @@ h1 {
 
 .mini-lamps {
   --dot: 10px;
-  --radius: 12px;
+  --side: 15px;
 }
 
 .mini-lamps span {

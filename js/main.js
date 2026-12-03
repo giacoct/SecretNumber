@@ -49,6 +49,31 @@ const elapsedSeconds = () => Math.floor((Date.now() - startTime) / 1000);
 
 // ---- Effects --------------------------------------------------------------
 
+/**
+ * Puts the lamps on the corners of a regular polygon with a flat bottom edge (triangle, square,
+ * pentagon, hexagon), lit clockwise from the top. Positions are in sides of the polygon, so every
+ * shape has the same spacing; the CSS scales them.
+ */
+const placeOnPolygon = (box, items) => {
+  const n = items.length;
+  const radius = 1 / (2 * Math.sin(Math.PI / n));
+  const start = n % 2 ? 0 : -0.5; // Odd: a corner on top. Even: an edge on top, from its left end.
+  const points = items.map((_, i) => {
+    const angle = ((i + start) * 2 * Math.PI) / n;
+    return [radius * Math.sin(angle), -radius * Math.cos(angle)];
+  });
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  box.style.setProperty('--w', Math.max(...xs) - left);
+  box.style.setProperty('--h', Math.max(...ys) - top);
+  items.forEach((item, i) => {
+    item.style.setProperty('--x', points[i][0] - left);
+    item.style.setProperty('--y', points[i][1] - top);
+  });
+};
+
 /** Gives the door one reel and one lamp per digit. */
 const buildDoor = () => {
   if (reels.length === digits) return;
@@ -66,13 +91,12 @@ const buildDoor = () => {
     reel.append(strip);
     return reel;
   });
-  lamps = Array.from({ length: digits }, (_, i) => {
+  lamps = Array.from({ length: digits }, () => {
     const lamp = document.createElement('span');
     lamp.className = 'lamp';
-    lamp.style.setProperty('--i', i);
     return lamp;
   });
-  lampBox.style.setProperty('--n', digits);
+  placeOnPolygon(lampBox, lamps);
   reelBox.replaceChildren(...reels);
   lampBox.replaceChildren(...lamps);
 };
@@ -97,6 +121,20 @@ const shake = (element) => {
     [{ translate: '0' }, { translate: '-9px' }, { translate: '8px' }, { translate: '-5px' }, { translate: '3px' }, { translate: '0' }],
     { duration: 420, easing: 'ease-out' },
   );
+};
+
+// After the first guess, draw the eye to the message: it explains what the lamps mean.
+const highlightMessage = () => {
+  const glow = 'rgb(242 214 117 / 90%)';
+  const none = 'rgb(242 214 117 / 0%)';
+  const frame = (color) => ({ backgroundColor: color, boxShadow: `0 0 0 0.4rem ${color}` });
+  messageEl.animate([frame(none), frame(glow), frame(none), frame(glow), frame(none)], {
+    duration: 2400,
+    easing: 'ease-in-out',
+  });
+  if (motion.matches) {
+    messageEl.animate([{ scale: 1 }, { scale: 1.06 }, { scale: 1 }], { duration: 500, easing: 'ease-out' });
+  }
 };
 
 const turnWheel = (quarters) => {
@@ -169,13 +207,13 @@ const addAttempt = (guess, matches) => {
   miniLamps.dataset.matches = matches;
   miniLamps.setAttribute('role', 'img');
   miniLamps.setAttribute('aria-label', text.matches(matches));
-  miniLamps.style.setProperty('--n', digits);
-  for (let i = 0; i < digits; i += 1) {
+  const dots = Array.from({ length: digits }, (_, i) => {
     const dot = document.createElement('span');
-    dot.style.setProperty('--i', i);
     if (i < matches) dot.className = 'on';
-    miniLamps.append(dot);
-  }
+    return dot;
+  });
+  placeOnPolygon(miniLamps, dots);
+  miniLamps.append(...dots);
 
   item.append(code, miniLamps);
   log.prepend(item);
@@ -277,6 +315,7 @@ const submitGuess = async () => {
     await win(guess);
   } else {
     setMessage(() => text.matches(matches));
+    if (attempts === 1) highlightMessage();
     if (matches === 0) shake(door);
   }
   busy = false;
