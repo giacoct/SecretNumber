@@ -38,3 +38,23 @@ export const formatTime = (seconds) =>
 /** Fewer attempts wins; on a tie, less time wins. */
 export const isBetterRecord = (result, best) =>
   !best || result.attempts < best.attempts || (result.attempts === best.attempts && result.seconds < best.seconds);
+
+/** The loot: one gold bar per unit of the combination's digits ("4071" holds 12 bars). */
+export const goldBars = (code) => [...code].reduce((sum, digit) => sum + Number(digit), 0);
+
+/**
+ * Stacks `count` bars in a pyramid: the narrowest full base that holds them all, each row one
+ * bar shorter, the top row possibly partial. Returns bar centres as { x, row }, x in bar widths
+ * from the middle, row 0 at the bottom.
+ */
+export const stackBars = (count) => {
+  let base = 0;
+  while ((base * (base + 1)) / 2 < count) base += 1;
+  const bars = [];
+  for (let row = 0, left = count; left > 0; row += 1) {
+    const inRow = Math.min(base - row, left);
+    for (let i = 0; i < inRow; i += 1) bars.push({ x: i - (inRow - 1) / 2, row });
+    left -= inRow;
+  }
+  return bars;
+};

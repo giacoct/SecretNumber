@@ -10,7 +10,7 @@ no backend. Live at https://giacoct.github.io/SecretNumber/
 - `fonts/` – self-hosted woff2 (latin subset) for Bricolage Grotesque and Zilla Slab, with their OFL licences.
 - `favicon.svg` – the safe's handle wheel.
 - `styles.css` – all styling and animation (safe door, rolling reels, lamps, wheel).
-- `js/game.js` – pure logic, no DOM: `DIGIT_CHOICES`, `createLock`, `formatTime`, `isBetterRecord`.
+- `js/game.js` – pure logic, no DOM: `DIGIT_CHOICES`, `createLock`, `formatTime`, `isBetterRecord`, `goldBars`, `stackBars`.
 - `js/i18n.js` – every visible string, Italian and English (`TEXT`, `pickLanguage`).
 - `js/main.js` – UI wiring, game flow, menu (new safe, number of digits), localStorage
   (language, digit count, one record per digit count).

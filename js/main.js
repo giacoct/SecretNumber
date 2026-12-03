@@ -1,5 +1,5 @@
 // UI: wires the lock, the safe door and the texts together. Loaded as a module, so nothing here is global.
-import { DEFAULT_DIGITS, DIGIT_CHOICES, createLock, formatTime, isBetterRecord } from './game.js';
+import { DEFAULT_DIGITS, DIGIT_CHOICES, createLock, formatTime, goldBars, isBetterRecord, stackBars } from './game.js';
 import { TEXT, pickLanguage } from './i18n.js';
 import { confetti } from './effects.js';
 
@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 const vault = $('vault');
 const door = $('door');
 const wheel = $('wheel');
+const gold = $('gold');
 const reelBox = $('reels');
 const lampBox = $('lamps');
 const hint = $('hint');
@@ -137,6 +138,22 @@ const highlightMessage = () => {
   }
 };
 
+/** Fills the safe with `count` gold bars, stacked in a pyramid (one SVG unit = 1/50 of a bar slot). */
+const fillSafe = (count) => {
+  const bars = stackBars(count);
+  const columns = bars.filter((bar) => bar.row === 0).length;
+  const rows = bars.length ? bars.at(-1).row + 1 : 0;
+  const paths = bars.map(({ x, row }, i) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M${x * 50 - 21} ${-row * 22}l8-20h26l8 20Z`);
+    path.style.setProperty('--i', i);
+    return path;
+  });
+  gold.setAttribute('viewBox', `${-columns * 25 - 2} ${-rows * 22 - 2} ${columns * 50 + 4} ${rows * 22 + 4}`);
+  gold.style.setProperty('--columns', columns);
+  gold.replaceChildren(...paths);
+};
+
 const turnWheel = (quarters) => {
   wheelQuarters += quarters;
   wheel.style.rotate = `${wheelQuarters * 90}deg`;
@@ -260,9 +277,12 @@ const win = async (guess) => {
   const isBest = isBetterRecord(result, loadBest());
   if (isBest) localStorage.setItem(bestKey(), JSON.stringify(result));
 
+  const loot = goldBars(guess);
+  fillSafe(loot);
+
   input.disabled = true;
   setMessage(
-    () => text.win(guess, result.attempts, formatTime(result.seconds)) + (isBest ? text.newRecord : ''),
+    () => text.win(guess, result.attempts, formatTime(result.seconds)) + text.gold(loot) + (isBest ? text.newRecord : ''),
     'success',
   );
   render();

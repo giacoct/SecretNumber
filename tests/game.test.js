@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DIGIT_CHOICES, createLock, formatTime, isBetterRecord } from '../js/game.js';
+import { DIGIT_CHOICES, createLock, formatTime, goldBars, isBetterRecord, stackBars } from '../js/game.js';
 import { TEXT, pickLanguage } from '../js/i18n.js';
 
 test('lock counts digits in the right place', async () => {
@@ -49,4 +49,22 @@ test('language: saved choice, then browser language', () => {
   assert.equal(pickLanguage(null, 'it-IT'), 'it');
   assert.equal(pickLanguage(null, 'de-DE'), 'en');
   assert.equal(pickLanguage('xx', 'it'), 'it');
+});
+
+test('gold bars: the sum of the digits, stacked in a pyramid', () => {
+  assert.equal(goldBars('4071'), 12);
+  assert.equal(goldBars('000'), 0);
+  assert.equal(goldBars('999999'), 54);
+  assert.deepEqual(stackBars(0), []);
+  assert.deepEqual(stackBars(4), [
+    { x: -1, row: 0 }, { x: 0, row: 0 }, { x: 1, row: 0 },
+    { x: 0, row: 1 },
+  ]);
+  for (const count of [1, 12, 54]) {
+    const bars = stackBars(count);
+    assert.equal(bars.length, count);
+    // Every row is shorter than the one below it.
+    const rows = Object.values(Object.groupBy(bars, (bar) => bar.row)).map((row) => row.length);
+    rows.slice(1).forEach((length, i) => assert.ok(length < rows[i]));
+  }
 });
