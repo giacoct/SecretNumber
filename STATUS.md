@@ -8,10 +8,11 @@ _Last updated: 2026-12-03_
 - 2026-12-03: User played winning games in Chrome and Safari, desktop and mobile; iCloud Passwords popup gone; old Apps Script web app and Sheet deleted.
 - 2026-12-03: Digits use Zilla Slab lining figures (0 no longer looks like "o"); fonts self-hosted in `fonts/`; SVG favicon; mobile keyboard stays open between guesses (user confirmed on iPhone).
 - 2026-12-03: Menu (popover under a "Menu" chip): new safe, and 3/4/5/6 digits. Reels and lamps are built per length; choice remembered; one record per length (4 keeps the old storage key).
+- 2026-12-03: Lamps (door and history) sit on polygons, not in a row, so they don't suggest positions: triangle/square/pentagon/hexagon with a flat bottom edge and equal spacing (`placeOnPolygon` in `main.js`). First guess of each game makes the message glow to explain the lamps. Checked locally in Chrome for 3–6 digits; deployed, not yet played live.
 
 ## Next steps
 
-1. Play a 5- or 6-digit game on iPhone to check the menu and the narrow reels on a real phone.
+1. (User) Play a 5- or 6-digit game on iPhone: check the menu, narrow reels, lamp shapes and the first-guess glow on a real phone.
 
 ## Open questions
 
@@ -32,3 +33,5 @@ _Last updated: 2026-12-03_
 | 2026-12-03 | Menu offers 3–6 digits; picking one starts a new safe at once; records kept per length | Claude (user asked for restart + digit count) |
 | 2026-12-03 | Menu is a popover with plain buttons (no ARIA menu role / arrow keys); anchor positioning with a script fallback | Claude |
 | 2026-12-03 | No `/fewer-permission-prompts` | User |
+| 2026-12-03 | Lamps as polygons (3 triangle, 4 square, 5 pentagon, 6 hexagon), replacing a row and then a ring | User; Claude chose flat bottom edges, equal spacing, lit clockwise from top(-left) |
+| 2026-12-03 | First-guess message highlight: brass glow pulsing twice (colour, always) plus a small scale pop only with motion allowed | Claude (user asked to animate it) |
