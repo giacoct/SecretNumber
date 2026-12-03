@@ -368,15 +368,31 @@ h1 {
   padding-left: 0.35rem;
 }
 
+/* Lamps sit in a ring, not a row: the lit ones count matches but don't say which positions.
+   Each lamp needs --i (its index) and its ring --n (how many lamps). */
+.lamps,
+.mini-lamps {
+  position: relative;
+  flex: none;
+  width: calc(2 * var(--radius) + var(--dot));
+  aspect-ratio: 1;
+}
+
+:is(.lamps, .mini-lamps) > span {
+  --angle: calc(var(--i) / var(--n) * 1turn);
+  position: absolute;
+  inset: calc(50% - var(--dot) / 2);
+  border-radius: 50%;
+  /* Turn back after moving out, so every lamp's highlight points the same way. */
+  transform: rotate(var(--angle)) translateY(calc(-1 * var(--radius))) rotate(calc(-1 * var(--angle)));
+}
+
 .lamps {
-  display: flex;
-  gap: 0.5rem;
+  --dot: 18px;
+  --radius: 24px;
 }
 
 .lamp {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
   border: 2px solid #3b6a65;
   background: var(--steel-dark);
   box-shadow: inset 0 2px 3px rgb(0 0 0 / 60%);
@@ -521,22 +537,13 @@ h1 {
   letter-spacing: 0.3em;
 }
 
-/* A ring, not a row: the lit lamps count matches but don't say which positions. */
 .mini-lamps {
   --dot: 10px;
   --radius: 12px;
-  position: relative;
-  flex: none;
-  width: calc(2 * var(--radius) + var(--dot));
-  aspect-ratio: 1;
 }
 
 .mini-lamps span {
-  position: absolute;
-  inset: calc(50% - var(--dot) / 2);
-  border-radius: 50%;
   border: 2px solid #9db5ae;
-  transform: rotate(calc(var(--i) / var(--n) * 1turn)) translateY(calc(-1 * var(--radius)));
 }
 
 .mini-lamps .on {

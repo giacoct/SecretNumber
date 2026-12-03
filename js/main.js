@@ -66,11 +66,13 @@ const buildDoor = () => {
     reel.append(strip);
     return reel;
   });
-  lamps = Array.from({ length: digits }, () => {
+  lamps = Array.from({ length: digits }, (_, i) => {
     const lamp = document.createElement('span');
     lamp.className = 'lamp';
+    lamp.style.setProperty('--i', i);
     return lamp;
   });
+  lampBox.style.setProperty('--n', digits);
   reelBox.replaceChildren(...reels);
   lampBox.replaceChildren(...lamps);
 };
