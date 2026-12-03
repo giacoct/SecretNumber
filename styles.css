@@ -248,20 +248,20 @@ h1 {
   background: radial-gradient(circle at 50% 62%, #fff1b0, #c9a227 22%, #5d4a10 48%, var(--steel-dark) 78%);
 }
 
-/* Wider for bigger piles, but never past the safe's walls. */
+/* Wider for bigger piles: three columns (5 or 6 bars) fill the safe. */
 .gold {
-  width: min(85%, var(--columns) * 17%);
-  max-height: 85%;
-  fill: #e6bd3c;
-  stroke: #7a5c0c;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
+  width: min(88%, var(--columns) * 29%);
+  max-height: 88%;
   overflow: visible;
+  stroke: #6b4708;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 45%));
 }
 
 /* Once the door is open, the bars drop onto the pile, bottom row first. */
 @media (prefers-reduced-motion: no-preference) {
-  .vault.open .gold path {
+  .vault.open .gold use {
     animation: bar-drop 0.35s calc(0.4s + var(--i) * 40ms) ease-in backwards;
   }
 }

@@ -13,6 +13,7 @@ const vault = $('vault');
 const door = $('door');
 const wheel = $('wheel');
 const gold = $('gold');
+const goldBars = $('gold-bars');
 const reelBox = $('reels');
 const lampBox = $('lamps');
 const hint = $('hint');
@@ -139,20 +140,24 @@ const highlightMessage = () => {
   }
 };
 
-/** Fills the safe with `count` gold bars, stacked in a pyramid (one SVG unit = 1/50 of a bar slot). */
+/** Fills the safe with `count` ingots (#ingot in index.html: 44 units wide, 18 tall) in a pyramid. */
 const fillSafe = (count) => {
   const bars = stackBars(count);
   const columns = bars.filter((bar) => bar.row === 0).length;
-  const rows = bars.length ? bars.at(-1).row + 1 : 0;
-  const paths = bars.map(({ x, row }, i) => {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', `M${x * 50 - 21} ${-row * 22}l8-20h26l8 20Z`);
-    path.style.setProperty('--i', i);
-    return path;
+  const rows = bars.at(-1).row + 1;
+  const uses = bars.map(({ x, row }, i) => {
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#ingot');
+    // Each row rests on the top faces of the row below.
+    use.setAttribute('x', x * 46);
+    use.setAttribute('y', -row * 15);
+    use.style.setProperty('--i', i);
+    return use;
   });
-  gold.setAttribute('viewBox', `${-columns * 25 - 2} ${-rows * 22 - 2} ${columns * 50 + 4} ${rows * 22 + 4}`);
+  const height = (rows - 1) * 15 + 18;
+  gold.setAttribute('viewBox', `${-columns * 23 - 1} ${-height - 1} ${columns * 46 + 2} ${height + 2}`);
   gold.style.setProperty('--columns', columns);
-  gold.replaceChildren(...paths);
+  goldBars.replaceChildren(...uses);
 };
 
 const turnWheel = (quarters) => {

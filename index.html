@@ -34,8 +34,29 @@
 
       <div id="vault" class="vault">
         <div class="inside" aria-hidden="true">
-          <!-- Filled with the loot when the safe opens (main.js). -->
-          <svg id="gold" class="gold"></svg>
+          <!-- One ingot per digit, placed by main.js. Origin: middle of the bar's bottom edge. -->
+          <svg id="gold" class="gold">
+            <defs>
+              <linearGradient id="ingot-front" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#8a5f0c" />
+                <stop offset="0.55" stop-color="#d9a92c" />
+                <stop offset="1" stop-color="#f3cf5a" />
+              </linearGradient>
+              <linearGradient id="ingot-top" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff6c4" />
+                <stop offset="0.45" stop-color="#f2cd55" />
+                <stop offset="1" stop-color="#c9971f" />
+              </linearGradient>
+              <g id="ingot">
+                <path d="M-22 0H22L17-8H-17Z" fill="url(#ingot-front)" />
+                <path d="M-17-8H17L13-18H-13Z" fill="url(#ingot-top)" />
+                <!-- Styled here, not in CSS: selectors don't reach into <use> copies. -->
+                <path d="M-6.5-11h13l-1.2-4.2h-10.6Z" fill="#b07d14" fill-opacity="0.3" stroke="#7a5008" stroke-opacity="0.5" stroke-width="0.5" />
+                <path d="M-16.4-8.4H16.4" stroke="#fff8d6" stroke-width="0.8" stroke-linecap="round" />
+              </g>
+            </defs>
+            <g id="gold-bars"></g>
+          </svg>
         </div>
         <div id="door" class="door" aria-hidden="true">
           <div id="reels" class="reels"></div>
