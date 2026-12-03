@@ -1,5 +1,5 @@
 // UI: wires the lock, the safe door and the texts together. Loaded as a module, so nothing here is global.
-import { DEFAULT_DIGITS, DIGIT_CHOICES, createLock, formatTime, goldBars, isBetterRecord, stackBars } from './game.js';
+import { DEFAULT_DIGITS, DIGIT_CHOICES, createLock, formatTime, isBetterRecord, stackBars } from './game.js';
 import { TEXT, pickLanguage } from './i18n.js';
 import { confetti } from './effects.js';
 
@@ -75,7 +75,7 @@ const placeOnPolygon = (box, items) => {
   });
 };
 
-/** Gives the door one reel and one lamp per digit. */
+/** Gives the door one reel and one lamp per digit, and the safe one gold bar per digit. */
 const buildDoor = () => {
   if (reels.length === digits) return;
   reels = Array.from({ length: digits }, (_, i) => {
@@ -98,6 +98,7 @@ const buildDoor = () => {
     return lamp;
   });
   placeOnPolygon(lampBox, lamps);
+  fillSafe(digits);
   reelBox.replaceChildren(...reels);
   lampBox.replaceChildren(...lamps);
 };
@@ -277,12 +278,9 @@ const win = async (guess) => {
   const isBest = isBetterRecord(result, loadBest());
   if (isBest) localStorage.setItem(bestKey(), JSON.stringify(result));
 
-  const loot = goldBars(guess);
-  fillSafe(loot);
-
   input.disabled = true;
   setMessage(
-    () => text.win(guess, result.attempts, formatTime(result.seconds)) + text.gold(loot) + (isBest ? text.newRecord : ''),
+    () => text.win(guess, result.attempts, formatTime(result.seconds)) + (isBest ? text.newRecord : ''),
     'success',
   );
   render();
