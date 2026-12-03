@@ -253,8 +253,8 @@ h1 {
   width: min(88%, var(--columns) * 29%);
   max-height: 88%;
   overflow: visible;
-  stroke: #6b4708;
-  stroke-width: 0.7;
+  stroke: #5e3f07;
+  stroke-width: 0.5;
   stroke-linejoin: round;
   filter: drop-shadow(0 3px 4px rgb(0 0 0 / 45%));
 }

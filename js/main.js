@@ -13,7 +13,6 @@ const vault = $('vault');
 const door = $('door');
 const wheel = $('wheel');
 const gold = $('gold');
-const goldBars = $('gold-bars');
 const reelBox = $('reels');
 const lampBox = $('lamps');
 const hint = $('hint');
@@ -140,24 +139,39 @@ const highlightMessage = () => {
   }
 };
 
-/** Fills the safe with `count` ingots (#ingot in index.html: 44 units wide, 18 tall) in a pyramid. */
+// A gold ingot in a three-quarter view from above-right. Origin: middle of its front bottom edge.
+// Faces: left slope, right end, sloped front, top (with a stamp), plus a highlight on the front edge.
+const INGOT = `
+  <defs>
+    <linearGradient id="ingot-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6d46a" /><stop offset="1" stop-color="#b07c18" />
+    </linearGradient>
+    <linearGradient id="ingot-top" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe98f" /><stop offset="0.5" stop-color="#fff8d8" /><stop offset="1" stop-color="#f1c94e" />
+    </linearGradient>
+    <linearGradient id="ingot-end" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c38d1f" /><stop offset="1" stop-color="#6f4a0b" />
+    </linearGradient>
+    <g id="ingot">
+      <path d="M-22 0-17-9-12-15Z" fill="#d6a333" />
+      <path d="M18 0 26-6 18-15 13-9Z" fill="url(#ingot-end)" />
+      <path d="M-22 0H18L13-9H-17Z" fill="url(#ingot-front)" />
+      <path d="M-17-9H13L18-15H-12Z" fill="url(#ingot-top)" />
+      <path d="M-5-10.8H5L7.2-13.2H-2.8Z" fill="none" stroke="#c99a2e" stroke-width="0.6" />
+      <path d="M-16.4-9.2H12.4" stroke="#fffbe6" stroke-width="0.7" stroke-linecap="round" />
+    </g>
+  </defs>`;
+
+/** Fills the safe with `count` ingots stacked in a pyramid, each row resting on the one below. */
 const fillSafe = (count) => {
-  const bars = stackBars(count);
-  const columns = bars.filter((bar) => bar.row === 0).length;
-  const rows = bars.at(-1).row + 1;
-  const uses = bars.map(({ x, row }, i) => {
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#ingot');
-    // Each row rests on the top faces of the row below.
-    use.setAttribute('x', x * 46);
-    use.setAttribute('y', -row * 15);
-    use.style.setProperty('--i', i);
-    return use;
-  });
-  const height = (rows - 1) * 15 + 18;
-  gold.setAttribute('viewBox', `${-columns * 23 - 1} ${-height - 1} ${columns * 46 + 2} ${height + 2}`);
-  gold.style.setProperty('--columns', columns);
-  goldBars.replaceChildren(...uses);
+  const bars = stackBars(count).map(({ x, row }) => ({ x: x * 50 + row * 3, y: -row * 11 }));
+  const left = Math.min(...bars.map((bar) => bar.x)) - 23;
+  const right = Math.max(...bars.map((bar) => bar.x)) + 27;
+  const top = Math.min(...bars.map((bar) => bar.y)) - 16;
+  gold.setAttribute('viewBox', `${left} ${top} ${right - left} ${1 - top}`);
+  gold.style.setProperty('--columns', Math.round((right - left) / 50));
+  gold.innerHTML =
+    INGOT + bars.map(({ x, y }, i) => `<use href="#ingot" x="${x}" y="${y}" style="--i: ${i}" />`).join('');
 };
 
 const turnWheel = (quarters) => {
