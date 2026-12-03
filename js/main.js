@@ -167,8 +167,10 @@ const addAttempt = (guess, matches) => {
   miniLamps.dataset.matches = matches;
   miniLamps.setAttribute('role', 'img');
   miniLamps.setAttribute('aria-label', text.matches(matches));
+  miniLamps.style.setProperty('--n', digits);
   for (let i = 0; i < digits; i += 1) {
     const dot = document.createElement('span');
+    dot.style.setProperty('--i', i);
     if (i < matches) dot.className = 'on';
     miniLamps.append(dot);
   }
